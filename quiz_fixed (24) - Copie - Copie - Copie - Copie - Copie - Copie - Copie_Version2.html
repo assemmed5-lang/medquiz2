@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Quiz Révision Médicale - Breast</title>
+    
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: #f4f6f9;
+            font-family: sans-serif;
+            font-size: 19px;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #zone-contenu-quiz, #explication-box {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        .barres-superposees {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            padding-top: env(safe-area-inset-top, 0px);
+            background: #1e293b;
+        }
+
+        .barre-haute {
+            background: #1e293b;
+            color: #fff;
+        }
+        .zone-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            gap: 6px;
+        }
+        .titre-organe-fixe {
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .groupe-lesion-centre {
+            font-weight: bold;
+            color: #cbd5e1;
+            font-size: clamp(9px, 2.5vw, 14px);
+            text-align: center;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            flex: 1;
+            min-width: 0;
+        }
+        #affichage-score {
+            font-size: 13px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .barre-temps-conteneur {
+            width: 100%;
+            height: 4px;
+            background: #475569;
+        }
+        .barre-temps-remplissage {
+            width: 100%;
+            height: 100%;
+            background: #22c55e;
+            transition: width 0.1s linear, background 0.5s ease;
+        }
+
+        .barre-lesion {
+            background: #10b981; 
+            color: #ffffff;
+            padding: 5px 10px;
+            font-size: clamp(9px, 3vw, 15px);
+            font-weight: bold;
+            display: flex;
+            justify-content: center; 
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        #affichage-lesion-nom {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+        }
+
+        .contenant-plein-ecran {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: calc(105px + env(safe-area-inset-top, 0px)) 12px calc(15px + env(safe-area-inset-bottom, 0px)) 12px;
+        }
+
+        .bloc-quiz { 
+            position: relative;
+            background: #ffffff; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e1e4e8;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #zone-contenu-quiz {
+            font-size: 21px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .paragraphe-quiz {
+            margin: 0 0 15px 0;
+            display: block;
+        }
+
+        .image-interne-quiz {
+            display: block;
+            width: 100%;
+            max-width: 450px; 
+            max-height: 230px; 
+            border-radius: 8px;
+            object-fit: contain;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            background: #f8fafc;
+            margin: 15px auto;
+        }
+
+        .rideau-pause {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            border-radius: 12px;
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        .lightbox img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform-origin: center center;
+        }
+
+        .bouton-fermer-zoom {
+            position: absolute;
+            top: calc(15px + env(safe-area-inset-top, 0px));
+            right: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            color: black;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        input { 
+            padding: 6px 10px; 
+            font-size: 18px; 
+            width: 150px; 
+            text-align: center; 
+            border: 2px solid #cbd5e1; 
+            border-radius: 6px; 
+            margin: 0 5px;
+            display: inline-block;
+            -webkit-appearance: none;
+            transition: border-color 0.2s ease;
+            -webkit-user-select: text !important;
+            user-select: text !important;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #10b981;
+            background-color: #f8fafc;
+            font-size: 18px;
+        }
+
+        .correct { 
+            background-color: #d4edda !important; 
+            border-color: #28a745 !important; 
+            color: #155724 !important; 
+        }
+        .incorrect { 
+            background-color: #f8d7da !important; 
+            border-color: #dc3545 !important; 
+            color: #721c24 !important; 
+        }
+
+        .zone-explication {
+            background: #f8fafc;
+            border-left: 4px solid #10b981;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-size: 17px;
+            color: #475569;
+            display: none;
+        }
+
+        .zone-boutons {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-top: 15px;
+            z-index: 105; 
+        }
+
+        button { 
+            flex: 1; 
+            padding: 14px 6px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            touch-action: manipulation; 
+        }
+        button.pause-btn { background: #eab308; color: #1e293b; } 
+        button.pause-active-btn { background: #22c55e; color: #ffffff; } 
+
+        .modale-interruption {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(30, 41, 59, 0.9);
+            z-index: 5000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .fenetre-modale {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .fenetre-modale button {
+            margin-top: 12px;
+            width: 100%;
+            display: block;
+        }
+
+        .conteneur-graphe {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+        }
+        .titre-graphe {
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 5px;
+            text-align: left;
+        }
+        .info-bulle-date {
+            font-size: 12px;
+            color: #10b981;
+            min-height: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .bulle-correction-reponse {
+            display: inline-block;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 2px 5px;
+            border-radius: 4px;
+            padding: 3px 8px;
+            width: fit-content;
+            vertical-align: middle;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* ── MODE LISTE DE MOTS ── */
+        .blank-liste-btn {
+            display: inline-block;
+            min-width: 90px;
+            padding: 5px 12px;
+            background: #f1f5f9;
+            border: 2px dashed #94a3b8;
+            border-radius: 6px;
+            font-size: 18px;
+            color: #64748b;
+            cursor: pointer;
+            vertical-align: middle;
+            margin: 2px 4px;
+            font-family: sans-serif;
+            touch-action: manipulation;
+            transition: all 0.15s;
+            font-weight: normal;
+            flex: unset;
+        }
+        .blank-liste-btn.choisi {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+            color: #1e40af;
+            font-weight: bold;
+        }
+        .blank-liste-btn.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            font-weight: bold;
+        }
+        .blank-liste-btn.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        #ecran-picker-liste {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            z-index: 8000;
+            display: none;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .picker-header {
+            background: #1e293b;
+            color: white;
+            padding: 14px 18px;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .picker-contexte {
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 14px;
+            padding: 10px 18px;
+            flex-shrink: 0;
+            font-style: italic;
+            line-height: 1.5;
+        }
+        .picker-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .picker-grille {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .picker-mot-btn {
+            padding: 18px 10px;
+            font-size: 16px;
+            background: #ffffff;
+            color: #1e293b;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+            line-height: 1.3;
+            transition: transform 0.1s;
+            flex: unset;
+        }
+        .picker-mot-btn.deja-choisi {
+            background: #f0fdf4;
+            border-color: #22c55e;
+            color: #16a34a;
+            opacity: 0.75;
+        }
+        .picker-mot-btn:active { transform: scale(0.96); }
+    </style>
+</head>
+<body>
+
+    <div id="ecran-interruption" class="modale-interruption" style="display: none;">
+        <div class="fenetre-modale">
+            <h3 style="margin-top:0;">Quiz interrompu trouvé !</h3>
+            <p style="font-size: 15px; color: #475569;">Vous avez une partie en cours non terminée.</p>
+            <button onclick="reprendreQuizInterrompu()" style="background: #22c55e;">▶️ Reprendre</button>
+            <button onclick="recommencerQuizZero()" style="background: #ef4444;">🔄 Recommencer à zéro</button>
+            <button onclick="afficherHistorique()" style="background: #1e293b;">📋 Historique</button>
+        </div>
+    </div>
+
+    <div id="ecran-historique" class="modale-interruption" style="display: none;">
+        <div class="fenetre-modale" style="max-height:85vh; overflow-y:auto; text-align:left;">
+            <h3 style="margin-top:0; text-align:center;">📋 Historique des cycles</h3>
+            <div id="contenu-historique"></div>
+            <button onclick="fermerHistorique()" style="background:#1e293b; margin-top:14px; width:100%;">← Retour</button>
+        </div>
+    </div>
+
+    <div id="ecran-mode" class="modale-interruption" style="display:none;">
+        <div class="fenetre-modale" style="text-align:center;">
+            <h3 style="margin-top:0;">⚙️ Paramètres du quiz</h3>
+
+            <!-- Boutons Saisie / Liste -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                <button onclick="selectMode('saisie','libre',this);document.getElementById('panel-saisie').style.display='block';document.getElementById('panel-liste').style.display='none';" id="btn-saisie-libre" class="btn-mode-sel" style="background:#7c3aed;padding:12px 8px;font-size:15px;font-weight:bold;">✏️ Saisie</button>
+                <button onclick="selectMode('saisie','liste',this);document.getElementById('panel-liste').style.display='block';document.getElementById('panel-saisie').style.display='none';" id="btn-saisie-liste" class="btn-mode-sel" style="background:#1e293b;padding:12px 8px;font-size:15px;font-weight:bold;">📋 Liste</button>
+            </div>
+
+            <!-- Panel Saisie -->
+            <div id="panel-saisie" style="display:block;">
+                <p style="font-size:12px;color:#64748b;margin:0 0 6px 0;text-align:left;font-weight:600;">Inputs par question</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+                    <button onclick="selectMode('mult',1,this)" id="btn-mode-1" class="btn-mode-sel" style="background:#7c3aed;padding:10px 8px;font-size:13px;">Normal<span style="font-size:10px;color:#ddd;display:block;">&lt;100→1 · &gt;100→2 · &gt;200→3</span></button>
+                    <button onclick="selectMode('mult',2,this)" id="btn-mode-2" class="btn-mode-sel" style="background:#1e293b;padding:10px 8px;font-size:13px;">×2<span style="font-size:10px;color:#94a3b8;display:block;">&lt;100→2 · &gt;100→4 · &gt;200→6</span></button>
+                    <button onclick="selectMode('mult',3,this)" id="btn-mode-3" class="btn-mode-sel" style="background:#1e293b;padding:10px 8px;font-size:13px;">×3<span style="font-size:10px;color:#94a3b8;display:block;">&lt;100→3 · &gt;100→6 · &gt;200→9</span></button>
+                    <button onclick="selectMode('mult',4,this)" id="btn-mode-4" class="btn-mode-sel" style="background:#1e293b;padding:10px 8px;font-size:13px;">×4<span style="font-size:10px;color:#94a3b8;display:block;">&lt;100→4 · &gt;100→8 · &gt;200→12</span></button>
+                </div>
+                <p style="font-size:12px;color:#64748b;margin:0 0 6px 0;text-align:left;font-weight:600;">Timer</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+                    <button onclick="selectMode('vitesse',10,this)" id="btn-vitesse-10" class="btn-mode-sel" style="background:#0f766e;padding:10px 8px;font-size:13px;font-weight:bold;">10s</button>
+                    <button onclick="selectMode('vitesse',20,this)" id="btn-vitesse-20" class="btn-mode-sel" style="background:#0f766e;padding:10px 8px;font-size:13px;font-weight:bold;">20s</button>
+                    <button onclick="selectMode('vitesse',30,this)" id="btn-vitesse-30" class="btn-mode-sel" style="background:#0d9488;padding:10px 8px;font-size:13px;font-weight:bold;">30s ✓</button>
+                </div>
+            </div>
+
+            <!-- Panel Liste -->
+            <div id="panel-liste" style="display:none;">
+                <p style="font-size:12px;color:#64748b;margin:0 0 6px 0;text-align:left;font-weight:600;">Difficulté</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+                    <button onclick="selectMode('mult',1,this);selectMode('difficulte','normale',this)" id="btn-liste-x1" class="btn-mode-sel" style="background:#7c3aed;padding:10px 8px;font-size:13px;font-weight:bold;">×1</button>
+                    <button onclick="selectMode('mult',2,this);selectMode('difficulte','normale',this)" id="btn-liste-x2" class="btn-mode-sel" style="background:#1e293b;padding:10px 8px;font-size:13px;font-weight:bold;">×2</button>
+                    <button onclick="selectMode('mult',3,this);selectMode('difficulte','difficile',this)" id="btn-liste-x3" class="btn-mode-sel" style="background:#1e293b;padding:10px 8px;font-size:13px;font-weight:bold;">×3</button>
+                </div>
+                <p style="font-size:12px;color:#64748b;margin:0 0 6px 0;text-align:left;font-weight:600;">Timer</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+                    <button onclick="selectMode('vitesse',10,this)" id="btn-vitesse-liste-10" class="btn-mode-sel" style="background:#0f766e;padding:10px 8px;font-size:13px;font-weight:bold;">10s</button>
+                    <button onclick="selectMode('vitesse',20,this)" id="btn-vitesse-liste-20" class="btn-mode-sel" style="background:#0f766e;padding:10px 8px;font-size:13px;font-weight:bold;">20s</button>
+                    <button onclick="selectMode('vitesse',30,this)" id="btn-vitesse-liste-30" class="btn-mode-sel" style="background:#0d9488;padding:10px 8px;font-size:13px;font-weight:bold;">30s ✓</button>
+                </div>
+            </div>
+
+            <button onclick="lancerQuizAvecParametres()" style="background:#22c55e;width:100%;padding:14px;font-size:16px;font-weight:bold;border-radius:8px;">▶️ Commencer</button>
+            <div id="ecran-mode-actions" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+    </div>
+
+    <div class="barres-superposees">
+        <div class="barre-haute">
+            <div class="zone-score">
+                <span class="titre-organe-fixe" id="titre-organe-fixe"></span>
+                <span id="affichage-lesion-groupe" class="groupe-lesion-centre">--</span>
+                <span id="affichage-score">Score : 0 / 0</span>
+            </div>
+            <div class="barre-temps-conteneur">
+                <div id="barre-timer" class="barre-temps-remplissage"></div>
+            </div>
+        </div>
+        <div class="barre-lesion">
+            <span id="affichage-lesion-nom">Chargement...</span>
+        </div>
+    </div>
+
+    <div class="contenant-plein-ecran" autocomplete="off">
+        <div class="bloc-quiz">
+            <div id="rideau-pause-id" class="rideau-pause">
+                <span style="font-size: 26px; font-weight: bold; margin-bottom: 5px;">⏸️ Quiz en Pause</span>
+                <span style="font-size: 15px; color: #94a3b8;">Les minuteurs sont gelés.</span>
+            </div>
+
+            <div>
+                <div id="zone-contenu-quiz"></div>
+                <div id="explication-box" class="zone-explication"></div>
+            </div>
+            
+            <div class="zone-boutons">
+                <button id="btn-pause" class="pause-btn" onclick="basculerPause()">Pause ⏸️</button>
+                <button id="btn-valider" onclick="verifierReponse()">Valider</button>
+                <button id="btn-suivant" onclick="chargerNouvelleQuestion()" style="display:none; background:#22c55e;">Suivant →</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="zone-zoom" class="lightbox">
+        <button class="bouton-fermer-zoom" onclick="fermerZoom()">✕</button>
+        <img id="image-zoomee" src="" alt="Zoom">
+    </div>
+
+    <div id="ecran-picker-liste">
+        <div class="picker-header">
+            <span id="picker-titre">Choisir le mot</span>
+            <button onclick="fermerPickerListe()" style="background:rgba(255,255,255,0.15);border:none;color:white;font-size:22px;padding:4px 12px;border-radius:6px;cursor:pointer;flex:unset;">✕</button>
+        </div>
+        <div id="picker-contexte-zone" class="picker-contexte" style="display:none;"></div>
+        <div class="picker-scroll">
+            <div class="picker-grille" id="picker-grille-mots"></div>
+        </div>
+    </div>
+
+<script>
+// ==========================================
+// BANQUE DE QUESTIONS MEDICALES REVISÉE (PAR EXCÈS)
+// ==========================================
+const banqueDeQuestions = [
+    {
+        idQuestion:    "Q_breast_fibrocystic_change",
+        groupe:        "Non-Proliferative Lesions",
+        sousGroupe:    "Fibrocystic Change",
+        paragraphes: [
+            "Fibrocystic Change is the most common non-proliferative lesion of the breast, showing no significant increased risk of cancer.",
+            "[IMAGE0]",
+            "Cysts are fluid filled, dilated terminal duct lobular units that still have inner epithelial and outer myoepithelial cells.",
+            "Epithelium may be markedly attenuated, showing frequent apocrine metaplasia and rarely squamous metaplasia.",
+            "They may contain calcifications and the cyst walls often contain areas of fibrosis.",
+            "Apocrine metaplasia features enlarged epithelial cells with abundant, granular, eosinophilic cytoplasm and apical luminal blebbing.",
+            "They show round nuclei with prominent nucleoli, can sometimes be papillary, can enhance on mri, and are er negative and ar positive with sometimes fewer myoepithelial cells.",
+        ],
+        motsPossibles: ["inner", "epithelial", "outer", "myoepithelial", "cells", "dilated", "terminal", "duct", "lobular", "They", "may", "contain", "calcifications", "common", "cancer", "apocrine", "metaplasia", "fibrosis", "rarely", "squamous", "metaplasia", "metaplasia", "markedly", "attenuated", "negative", "er", "ar", "positive", "sometimes", "fewer"],
+        images:        ["page1_img1.jpg"],
+        demonstration: "Fibrocystic change is a benign non-proliferative condition. Apocrine metaplasia is characterized by granular eosinophilic cytoplasm, luminal blebbing, prominent nucleoli, and an ER negative / AR positive profile."
+    },
+
+    {
+        idQuestion:    "Q_breast_biopsy_site_changes",
+        groupe:        "Reactive / Inflammatory",
+        sousGroupe:    "Biopsy Site Changes & Displacement Pitfall",
+        paragraphes: [
+            "Biopsy Site Changes occur after a biopsy or prior surgery.",
+            "[IMAGE0]",
+            "Frequent changes include organizing hemorrhage with hemosiderin-laden macrophages, fat necrosis with foamy macrophages, foreign body giant cells, granulation tissue, scarring, fibrosis, acute and chronic inflammation, and squamous metaplasia.",
+            "Pitfall Warning: After a biopsy, there can be epithelial displacement where epithelium (benign or atypical) can be found within the stroma and/or vascular spaces, which is particularly common with papillary lesions.",
+            "This can result in the erroneous diagnosis of invasive carcinoma.",
+            "When epithelial fragments are confined to the biopsy site, a diagnosis of epithelial displacement should be favored.",
+            "Invasive carcinoma should only be diagnosed if epithelium is found in the stroma away from the biopsy site.",
+        ],
+        motsPossibles: ["biopsy", "hemorrhage", "displacement", "invasive", "carcinoma", "hemosiderin-laden", "fat", "foamy", "macrophages" , "foreign", "body", "giant", "granulation", "should", "only", "diagnosed"],
+        images:        ["page1_img2.jpg"],
+        demonstration: "Epithelial displacement post-biopsy can masquerade as invasive carcinoma, especially in papillary lesions. Look for confinement to the architectural tract or biopsy site to avoid a false positive diagnosis."
+    },
+
+    {
+        idQuestion:    "Q_breast_fat_necrosis",
+        groupe:        "Reactive / Inflammatory",
+        sousGroupe:    "Fat Necrosis",
+        paragraphes: [
+            "Fat Necrosis occurs after injury such as surgery, biopsy, or trauma, though sometimes the incident is not remarkable.",
+            "[IMAGE0]",
+            "It can mimic malignancy clinically and/or radiographically.",
+            "Microscopically, it features cystic spaces surrounded by lipid-laden foamy macrophages, variable acute and chronic inflammation, early hemorrhage, and late fibroblastic proliferation with collagen deposition.",
+        ],
+        motsPossibles: ["necrosis", "trauma", "malignancy", "foamy", "collagen"],
+        images:        ["page2_img1.jpg"],
+        demonstration: "Fat necrosis mimics cancer both clinically and radiologically. Histology confirms lipid-filled cystic spaces rimmed by foamy histiocytes and giant cells, shifting from acute hemorrhage to late fibrosis."
+    },
+
+    {
+        idQuestion:    "Q_breast_foreign_material",
+        groupe:        "Reactive / Inflammatory",
+        sousGroupe:    "Reactions to Foreign Material",
+        paragraphes: [
+            "Silicone granuloma occurs because silicone leakage can be seen even without frank implant rupture.",
+            "[IMAGE0]",
+            "It presents as oval cystic spaces that appear empty or contain amorphous pale material with histiocytes and giant cells.",
+            "These can be present in the capsule or in draining axillary lymph nodes.",
+            "Synovial Metaplasia can also develop, where implant capsules form a lining essentially identical to synovium.",
+        ],
+        motsPossibles: ["silicone", "granuloma", "implant", "axillary", "synovial"],
+        images:        ["page2_img2.jpg"],
+        demonstration: "Silicone granulomas feature empty oval vacuoles representing dissolved silicone, inducing a foreign-body giant cell reaction that can migrate to axillary lymph nodes. Capsules can undergo synovial metaplasia."
+    },
+
+    {
+        idQuestion:    "Q_breast_duct_ectasia_and_diabetic",
+        groupe:        "Reactive / Inflammatory",
+        sousGroupe:    "Duct Ectasia | Diabetic Mastopathy",
+        paragraphes: [
+            "Duct Ectasia (Periductal Mastitis) primarily affects perimenopausal and post-menopausal women, presenting with pain, discharge, mass, or calcifications.",
+            "[IMAGE0]",
+            "Varying amounts of periductal inflammation, periductal fibrosis, duct dilation, and inspissated lipid-rich material with foamy macrophages that often infiltrate the wall and squamous metaplasia are present.",
+            "Diabetic Mastopathy (Lymphocytic Mastopathy) typically affects young to middle-aged women, most often with type 1 diabetes, but can be seen with other autoimmune disorders, presenting with a mass.",
+            "Characteristic findings include dense keloid-like fibrosis, periductal, perivascular, and perilobular lymphocytic infiltrates (mostly B cells), and epithelioid myofibroblasts in the stroma.",
+        ],
+        motsPossibles: ["ectasia", "mastitis", "diabetic", "keloid-like", "myofibroblasts"],
+        images:        ["page2_img3_and_page3_img1.jpg"],
+        demonstration: "Duct ectasia shows dilated ducts filled with lipid-rich debris and periductal plasma cell-rich inflammation. Diabetic mastopathy presents with hard masses characterized by keloidal collagen stroma, dense B-cell infiltrates, and epithelioid myofibroblasts."
+    },
+
+    {
+        idQuestion:    "Q_breast_igg4_and_granulomatous",
+        groupe:        "Reactive / Inflammatory",
+        sousGroupe:    "IgG-4 Related Mastitis | Granulomatous Mastitis",
+        paragraphes: [
+            "IgG-4 Related Mastitis presents as discrete painless masses.",
+            "[IMAGE0]",
+            "Classic findings of IgG-4 related disease include dense lymphoplasmacytic infiltrate, storiform pattern of fibrosis, and obliterative phlebitis, with ihc showing increased IgG-4 positive plasma cells and often accompanying lobular atrophy.",
+            "Granulomatous Mastitis granulomas can be seen with a variety of conditions including sarcoidosis, prior biopsy, duct ectasia, and infections (such as mycobacteria and fungi), so one must do bug stains!",
+            "Sometimes it can be idiopathic. Corynebacterium causes a granulomatous infection with abundant neutrophils and central lipid vacuole.",
+        ],
+        motsPossibles: ["storiform", "phlebitis", "sarcoidosis", "Corynebacterium", "neutrophils"],
+        images:        ["page3_img2.jpg"],
+        demonstration: "IgG-4 mastitis is marked by storiform fibrosis and obliterative phlebitis. Granulomatous mastitis mandates special stains (bug stains) to rule out fungi/mycobacteria. Corynebacterium specifically exhibits suppurative granulomas around lipid vacuoles."
+    }
+
+];
+
+const SUJET_QUIZ = "Breast";
+document.getElementById("titre-organe-fixe").innerText = SUJET_QUIZ;
+document.title = "Quiz Révision Médicale - " + SUJET_QUIZ;
+let TEMPS_LIMITE_BASE = 30; // secondes par input (modifiable)
+let tempsLimiteActuel = 30;
+
+// ── ÉTAT QUESTION COURANTE ──
+let questionsRestantes = [];
+let questionActuelle = null;
+let listesMotsAttendusActuels = [];
+let timerInterval = null;
+let tempsRestant = tempsLimiteActuel;
+let inputCourantPourTimer = 0;
+
+// ── TEMPS ──
+let tempsDebutSession = null;
+let tempsPasseCumulePrecedent = 0;
+let estEnPause = false;
+
+// ── SCORE SESSION COURANTE ──
+let scoreSession = 0;       // inputs justes cette session
+let inputsJouesSession = 0; // inputs joués cette session
+let totalInputsSession = 0; // inputs total prévus cette session
+let cyclePasseBase = 0;
+let cycleTotalBase = 0;
+
+// ── CYCLE GLOBAL (persist entre sessions) ──
+// Un cycle = passer sur toutes les questions une fois.
+// Les questions où TOUS les inputs sont justes sont retirées du cycle suivant.
+// Quand le cycle est vide, on démarre une nouvelle phase avec les questions ayant eu des fautes.
+let historiqueMotsParQuestion = JSON.parse(localStorage.getItem("quiz_historique_mots_" + SUJET_QUIZ) || "{}");
+
+// Stocke pour chaque question les inputs ratés de la session courante
+// { idQuestion: [mot1, mot2, ...] }  — vide si tout juste
+let inputsRatesParQuestion = {};
+
+// ── MODE RÉVISION (phase intra-session) — conservé pour compatibilité ──
+let modeRevision = false;
+let scoreRevision = 0;
+let questionsJoueesRevision = 0;
+
+function melangerTableau(tableau) {
+    let copie = [...tableau];
+    for (let i = copie.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copie[i], copie[j]] = [copie[j], copie[i]];
+    }
+    return copie;
+}
+
+// MANAGEMENT MOBILE/BACK BUTTON
+document.addEventListener("deviceready", function() {
+    document.addEventListener("backbutton", function(e) {
+        if (document.getElementById("zone-zoom").style.display === "block") {
+            e.preventDefault(); fermerZoom();
+        } else if (estEnPause) {
+            e.preventDefault(); basculerPause();
+        }
+    }, false);
+}, false);
+
+window.addEventListener('popstate', function (event) {
+    if (document.getElementById("zone-zoom").style.display === "block") {
+        fermerZoom(); history.pushState(null, null, window.location.pathname);
+    } else if (estEnPause) {
+        basculerPause(); history.pushState(null, null, window.location.pathname);
+    }
+});
+
+function zoomerImage(sourceUrl) {
+    if (estEnPause) return;
+    const cibleImg = document.getElementById("image-zoomee");
+    cibleImg.src = sourceUrl;
+    document.getElementById("zone-zoom").style.display = "block";
+    history.pushState(null, null, window.location.pathname);
+}
+
+function fermerZoom() {
+    document.getElementById("zone-zoom").style.display = "none";
+}
+
+function basculerPause() {
+    if (document.getElementById("btn-suivant").style.display === "inline-block" && !estEnPause) return;
+    if (questionsRestantes.length === 0 && questionActuelle === null) return;
+
+    const rideau = document.getElementById("rideau-pause-id");
+    const btnPause = document.getElementById("btn-pause");
+    const btnValider = document.getElementById("btn-valider");
+
+    if (!estEnPause) {
+        estEnPause = true;
+        clearInterval(timerInterval); 
+        let tempsFaitCeBloc = Math.floor((Date.now() - tempsDebutSession) / 1000);
+        tempsPasseCumulePrecedent += tempsFaitCeBloc;
+
+        rideau.style.display = "flex";
+        btnPause.innerText = "Reprendre ▶️";
+        btnPause.className = "pause-btn pause-active-btn";
+        btnValider.disabled = true;
+        btnValider.style.opacity = 0.4;
+    } else {
+        estEnPause = false;
+        tempsDebutSession = Date.now();
+        timerInterval = setInterval(gererTimer, 100);
+
+        rideau.style.display = "none";
+        btnPause.innerText = "Pause ⏸️";
+        btnPause.className = "pause-btn";
+        btnValider.disabled = false;
+        btnValider.style.opacity = 1;
+    }
+}
+
+window._multiplicateurInputs = 1;
+window._modeListeMots = false;
+window._difficulteListeNormale = true;
+window._pickerPool = [];
+window._pickerChoixFaits = {};
+window._pickerInputActif = -1;
+window._selSaisie = 'libre';
+window._selDifficulte = 'normale';
+
+window.onload = function() {
+    history.pushState(null, null, window.location.pathname);
+    const sauvegardeInterrompue = localStorage.getItem("quiz_interrompu_sauvegarde_" + SUJET_QUIZ);
+    if (sauvegardeInterrompue) {
+        afficherEcranMode(true);
+    } else {
+        afficherEcranMode(false);
+    }
+};
+
+// Sélections en cours dans la modale
+window._selMult = 1;
+
+window._contexteHistorique = "mode"; // pour savoir où revenir depuis l'historique
+
+function afficherEcranMode(avecSauvegarde) {
+    let actionsDiv = document.getElementById("ecran-mode-actions");
+    actionsDiv.innerHTML = "";
+    if (avecSauvegarde) {
+        // Boutons Resume + Recommencer à zéro
+        let btnResume = document.createElement("button");
+        btnResume.innerHTML = "▶️ Reprendre le quiz interrompu";
+        btnResume.style.cssText = "background:#22c55e;width:100%;padding:12px;font-size:14px;border-radius:8px;";
+        btnResume.onclick = function() { document.getElementById("ecran-mode").style.display = "none"; reprendreQuizInterrompu(); };
+        let btnReset = document.createElement("button");
+        btnReset.innerHTML = "🔄 Recommencer à zéro";
+        btnReset.style.cssText = "background:#ef4444;width:100%;padding:12px;font-size:14px;border-radius:8px;";
+        btnReset.onclick = function() { document.getElementById("ecran-mode").style.display = "none"; recommencerQuizZero(); };
+        actionsDiv.appendChild(btnResume);
+        actionsDiv.appendChild(btnReset);
+    }
+    let btnHisto = document.createElement("button");
+    btnHisto.innerHTML = "📋 Historique";
+    btnHisto.style.cssText = "background:#1e293b;width:100%;padding:12px;font-size:14px;border-radius:8px;";
+    btnHisto.onclick = function() { window._contexteHistorique = "mode"; afficherHistorique(); };
+    actionsDiv.appendChild(btnHisto);
+    document.getElementById("ecran-mode").style.display = "flex";
+}
+window._selVitesse = 30;
+
+function selectMode(type, valeur, btn) {
+    if (type === 'mult') {
+        window._selMult = valeur;
+        [1,2,3,4].forEach(m => {
+            let b = document.getElementById("btn-mode-" + m);
+            if (b) { b.style.background = m === valeur ? "#7c3aed" : "#1e293b"; b.querySelector("span").style.color = m === valeur ? "#ddd" : "#94a3b8"; }
+        });
+    } else if (type === 'vitesse') {
+        window._selVitesse = valeur;
+        [15,30].forEach(v => {
+            let b = document.getElementById("btn-vitesse-" + v);
+            if (b) { b.style.background = v === valeur ? "#7c3aed" : "#1e293b"; b.querySelector("span").style.color = v === valeur ? "#ddd" : "#94a3b8"; }
+        });
+    } else if (type === 'saisie') {
+        window._selSaisie = valeur;
+        ['libre', 'liste'].forEach(s => {
+            let b = document.getElementById("btn-saisie-" + s);
+            if (b) {
+                b.style.background = s === valeur ? "#7c3aed" : "#1e293b";
+                let sp = b.querySelector("span");
+                if (sp) sp.style.color = s === valeur ? "#ddd" : "#94a3b8";
+            }
+        });
+        let optDiv = document.getElementById("options-liste-mode");
+        if (optDiv) optDiv.style.display = valeur === 'liste' ? 'block' : 'none';
+    } else if (type === 'difficulte') {
+        window._selDifficulte = valeur;
+        ['normale', 'difficile'].forEach(d => {
+            let b = document.getElementById("btn-diff-" + d);
+            if (b) {
+                b.style.background = d === valeur ? "#7c3aed" : "#1e293b";
+                let sp = b.querySelector("span");
+                if (sp) sp.style.color = d === valeur ? "#ddd" : "#94a3b8";
+            }
+        });
+    }
+}
+
+function lancerQuizAvecParametres() {
+    window._multiplicateurInputs = window._selMult || 1;
+    TEMPS_LIMITE_BASE = window._selVitesse || 30;
+    window._modeListeMots = (window._selSaisie === 'liste');
+    window._difficulteListeNormale = (window._selDifficulte !== 'difficile');
+    document.getElementById("ecran-mode").style.display = "none";
+    initialiserNouveauQuiz();
+}
+
+// ── CYCLE PERSISTÉ ──
+// Clés localStorage :
+//   quiz_cycle_questions_{SUJET}   → JSON tableau d'idQuestion restant dans le cycle courant
+//   quiz_cycle_phase_{SUJET}       → numéro de phase (1, 2, 3…)
+//   quiz_cycle_erreurs_{SUJET}     → { idQuestion: [mots ratés] } accumulés sur ce cycle
+
+function chargerCycle() {
+    let ids = JSON.parse(localStorage.getItem("quiz_cycle_questions_" + SUJET_QUIZ) || "null");
+    if (!ids) {
+        // Premier démarrage : toutes les questions dans le cycle
+        ids = banqueDeQuestions.map(q => q.idQuestion);
+        localStorage.setItem("quiz_cycle_questions_" + SUJET_QUIZ, JSON.stringify(ids));
+        localStorage.setItem("quiz_cycle_phase_" + SUJET_QUIZ, "1");
+        localStorage.setItem("quiz_cycle_erreurs_" + SUJET_QUIZ, "{}");
+    }
+    return ids;
+}
+
+function sauvegarderCycleErreurs(erreurs) {
+    localStorage.setItem("quiz_cycle_erreurs_" + SUJET_QUIZ, JSON.stringify(erreurs));
+}
+
+function retirerQuestionsJustesduCycle(idsJustes) {
+    let ids = JSON.parse(localStorage.getItem("quiz_cycle_questions_" + SUJET_QUIZ) || "[]");
+    ids = ids.filter(id => !idsJustes.includes(id));
+    localStorage.setItem("quiz_cycle_questions_" + SUJET_QUIZ, JSON.stringify(ids));
+    return ids;
+}
+
+function demarrerNouveauCycle(idsErreurs, erreursParQuestion) {
+    // Nouvelle phase : uniquement les questions avec des inputs ratés
+    let phase = parseInt(localStorage.getItem("quiz_cycle_phase_" + SUJET_QUIZ) || "1") + 1;
+    localStorage.setItem("quiz_cycle_phase_" + SUJET_QUIZ, String(phase));
+    localStorage.setItem("quiz_cycle_questions_" + SUJET_QUIZ, JSON.stringify(idsErreurs));
+    localStorage.setItem("quiz_cycle_erreurs_" + SUJET_QUIZ, JSON.stringify({}));
+    // Stocker les mots ratés comme mots exacts pour la prochaine phase
+    window._motsExactsPhase = erreursParQuestion;
+}
+
+function initialiserNouveauQuiz() {
+    historiqueMotsParQuestion = JSON.parse(localStorage.getItem("quiz_historique_mots_" + SUJET_QUIZ)) || {};
+
+    // Quiz simple : toutes les questions, exclure celles dont tous les mots sont vus
+    questionsRestantes = banqueDeQuestions.filter(q => {
+        let histo = historiqueMotsParQuestion[q.idQuestion] || { vus: [] };
+        let texte = q.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+        let segs = texte.split(/\s+/).map(s => s.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"").toLowerCase());
+        let candidats = [...new Set(q.motsPossibles.filter(m => m).map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"").toLowerCase()).filter(m => segs.includes(m)))];
+        let vus = (histo.vus || []).filter(v => v).map(v => v.toLowerCase());
+        if (vus.length === 0) return true;
+        return !candidats.every(m => vus.includes(m));
+    }).sort((a, b) => a.groupe.localeCompare(b.groupe));
+
+    scoreSession = 0;
+    inputsJouesSession = 0;
+    totalInputsSession = calculerTotalInputsSession(questionsRestantes);
+    let _cyclesInit = JSON.parse(localStorage.getItem("quiz_historique_cycles_" + SUJET_QUIZ) || "[]");
+    let _dateInit = localStorage.getItem("quiz_cycle_debut_" + SUJET_QUIZ);
+    let _cycleInit = _cyclesInit.find(c => c.dateDebut === _dateInit) || { scoreTotal: 0, totalTotal: 0 };
+    cyclePasseBase = _cycleInit.scoreTotal;
+    cycleTotalBase = _cycleInit.totalTotal;
+    inputsRatesParQuestion = {};
+    // Enregistrer la date de début du cycle si c'est une nouvelle session
+    if (!localStorage.getItem("quiz_cycle_debut_" + SUJET_QUIZ)) {
+        localStorage.setItem("quiz_cycle_debut_" + SUJET_QUIZ, new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}));
+    }
+
+    tempsPasseCumulePrecedent = 0;
+    tempsDebutSession = Date.now();
+    estEnPause = false;
+    modeRevision = false;
+    scoreRevision = 0;
+    questionsJoueesRevision = 0;
+
+    let phase = parseInt(localStorage.getItem("quiz_cycle_phase_" + SUJET_QUIZ) || "1");
+    // Si une phase précédente a stocké des mots exacts, les utiliser
+    window._motsExactsPhase = JSON.parse(localStorage.getItem("quiz_motsexacts_phase_" + SUJET_QUIZ) || "null") || {};
+
+    miseAJourScoreBarre();
+    window._modeRevisionGlobale = false;
+    window._revisionPoches = {};
+    window._revisionNumero = 0;
+    effacerSauvegardeInterruption();
+    chargerNouvelleQuestion();
+}
+
+function recommencerQuizZero() {
+    document.getElementById("ecran-interruption").style.display = "none";
+    document.getElementById("ecran-mode").style.display = "none";
+    localStorage.removeItem("quiz_historique_mots_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_historique_sessions_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_cycle_debut_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_interrompu_sauvegarde_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_rates_global_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_cycle_questions_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_cycle_phase_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_cycle_erreurs_" + SUJET_QUIZ);
+    localStorage.removeItem("quiz_motsexacts_phase_" + SUJET_QUIZ);
+    historiqueMotsParQuestion = {};
+    window._modeListeMots = false;
+    window._modeRevisionGlobale = false;
+    window._revisionPoches = {};
+    document.getElementById("btn-pause").style.display = "inline-block";
+    document.getElementById("btn-valider").style.display = "inline-block";
+    document.getElementById("btn-valider").disabled = false;
+    document.getElementById("btn-valider").style.opacity = 1;
+    document.getElementById("btn-suivant").style.display = "none";
+    afficherEcranMode(false);
+}
+
+function reprendreQuizInterrompu() {
+    document.getElementById("ecran-interruption").style.display = "none";
+    const données = JSON.parse(localStorage.getItem("quiz_interrompu_sauvegarde_" + SUJET_QUIZ));
+
+    scoreSession = données.scoreTotal || 0;
+    inputsJouesSession = données.questionsJouees || 0;
+    tempsPasseCumulePrecedent = données.tempsPassePendantJeu;
+    historiqueMotsParQuestion = données.historiqueMotsParQuestion || {};
+    inputsRatesParQuestion = données.inputsRatesParQuestion || {};
+
+    const idsRestants = données.questionsRestantesIds;
+    questionsRestantes = banqueDeQuestions.filter(q => idsRestants.includes(q.idQuestion));
+
+    miseAJourScoreBarre();
+    tempsDebutSession = Date.now();
+    estEnPause = false;
+
+    if (questionsRestantes.length === 0) finDuQuiz(); else chargerNouvelleQuestion();
+}
+
+function enregistrerSauvegardeInterruption() {
+    let totalTempsFait = tempsPasseCumulePrecedent;
+    if (!estEnPause && tempsDebutSession) {
+        let tempsSessionActuelle = Math.floor((Date.now() - tempsDebutSession) / 1000);
+        totalTempsFait += tempsSessionActuelle;
+    }
+    let etat = {
+        scoreTotal: scoreSession,
+        questionsJouees: inputsJouesSession,
+        tempsPassePendantJeu: totalTempsFait,
+        historiqueMotsParQuestion: historiqueMotsParQuestion,
+        inputsRatesParQuestion: inputsRatesParQuestion,
+        questionsRestantesIds: questionsRestantes.map(q => q.idQuestion)
+    };
+    localStorage.setItem("quiz_interrompu_sauvegarde_" + SUJET_QUIZ, JSON.stringify(etat));
+}
+
+function effacerSauvegardeInterruption() {
+    localStorage.removeItem("quiz_interrompu_sauvegarde_" + SUJET_QUIZ);
+}
+
+// ==========================================
+// SYSTÈME DE POSITIONS PRÉDÉFINIES PAR CYCLE
+// Pour N mots candidats, on définit des "slots" positionnels par rang (0-based)
+// parmi les mots candidats triés par leur ordre d'apparition dans le texte.
+// Chaque cycle utilise un pattern différent pour garantir la couverture totale.
+// ==========================================
+
+// Génère les patterns positionnels pour un nombre de candidats donné et un nombre d'inputs voulu.
+// Retourne une liste de patterns, chaque pattern est un tableau d'indices (0-based, depuis la fin possible aussi).
+// Les indices négatifs signifient "depuis la fin" : -1 = dernier, -2 = avant-dernier, etc.
+function obtenirPatternsPositionnels(nbrInputs) {
+    if (nbrInputs === 1) {
+        // Cycle de 6 positions : 3e, avant-dernier, 1er, dernier, milieu, 2e
+        return [
+            [2],          // cycle 0 : 3e mot
+            [-2],         // cycle 1 : avant-dernier
+            [0],          // cycle 2 : 1er mot
+            [-1],         // cycle 3 : dernier mot
+            ["mid"],      // cycle 4 : milieu
+            [1],          // cycle 5 : 2e mot
+        ];
+    } else if (nbrInputs === 2) {
+        // Cycle de 6 patterns : paires variées
+        return [
+            [2, -2],      // cycle 0 : 3e + avant-dernier
+            [0, -1],      // cycle 1 : 1er + dernier
+            [1, "mid"],   // cycle 2 : 2e + milieu
+            [0, 2],       // cycle 3 : 1er + 3e
+            [-2, -1],     // cycle 4 : avant-dernier + dernier
+            ["mid", -1],  // cycle 5 : milieu + dernier
+        ];
+    } else { // nbrInputs === 3
+        // Cycle de 6 patterns : triplets variés
+        return [
+            [2, -2, "mid"],   // cycle 0 : 3e, avant-dernier, milieu
+            [0, -1, 2],       // cycle 1 : 1er, dernier, 3e
+            [1, "mid", -2],   // cycle 2 : 2e, milieu, avant-dernier
+            [0, 2, -1],       // cycle 3 : 1er, 3e, dernier
+            [-2, -1, "mid"],  // cycle 4 : avant-dernier, dernier, milieu
+            [0, 1, -1],       // cycle 5 : 1er, 2e, dernier
+        ];
+    }
+}
+
+// Résout un indice positionnel (entier ou "mid") vers un indice réel dans le tableau
+function resoudreIndice(spec, longueur) {
+    if (longueur === 0) return 0;
+    if (spec === "mid") return Math.floor(longueur / 2);
+    if (spec < 0) return Math.max(0, longueur + spec);
+    return Math.min(spec, longueur - 1);
+}
+
+function calculerTotalInputsSession(questions) {
+    let total = 0;
+    questions.forEach(q => {
+        let texte = q.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+        let nbMots = texte.split(/\s+/).filter(m => m.length > 0).length;
+
+        // Mode liste (normal et difficile) : calcul base sur les mots du texte
+        if (window._modeListeMots) {
+            let texteS = q.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+            let nbMotsS = texteS.split(/\s+/).filter(m => m.length > 0).length;
+            let histo = historiqueMotsParQuestion[q.idQuestion] || { vus: [] };
+            let visCounts = {};
+            (histo.vus || []).forEach(v => { let k=v.toLowerCase(); visCounts[k]=(visCounts[k]||0)+1; });
+            let tmpC = {...visCounts};
+            let nonVus = [];
+            q.motsPossibles.map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"")).filter(m => m.length > 0)
+                .forEach(m => { let k=m.toLowerCase(); if((tmpC[k]||0)>0){tmpC[k]--;}else{nonVus.push(m);} });            
+            let limS = window._difficulteListeNormale ? (nbMotsS < 100 ? 5 : (nbMotsS <= 200 ? 10 : 20)) : (nbMotsS < 100 ? 10 : (nbMotsS <= 200 ? 20 : 25));
+            total += Math.min(nonVus.length, limS);
+            return;
+        }
+
+        let _multTotal = window._multiplicateurInputs || 1;
+        let nbrInputsVoulu = 1 * _multTotal;
+        if (nbMots >= 100 && nbMots <= 200) nbrInputsVoulu = 2 * _multTotal;
+        else if (nbMots > 200) nbrInputsVoulu = 3 * _multTotal;
+
+        // Si la question vient d'une phase avec des mots exacts, on utilise ce nombre
+        if (window._motsExactsPhase && window._motsExactsPhase[q.idQuestion]) {
+            total += window._motsExactsPhase[q.idQuestion].length;
+            return;
+        }
+
+        // Calculer le nombre réel de candidats non encore vus
+        let histo = historiqueMotsParQuestion[q.idQuestion] || { vus: [] };
+        let _vCnt = {}; (histo.vus || []).forEach(v => { let k=v.toLowerCase(); _vCnt[k]=(_vCnt[k]||0)+1; });
+        let _tmpV = {..._vCnt};
+        let segs = texte.split(/\s+/).map(s => s.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase());
+        let candidatsNonVus = q.motsPossibles.filter(mot => {
+            let motNet = mot.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase();
+            if (!segs.includes(motNet)) return false;
+            if ((_tmpV[motNet]||0) > 0) { _tmpV[motNet]--; return false; } return true;
+        });
+
+        let inputsReels = Math.min(nbrInputsVoulu, candidatsNonVus.length);
+        total += inputsReels;
+    });
+    return total;
+}
+
+function miseAJourScoreBarre() {
+    let cJ = cyclePasseBase + scoreSession;
+    let cP = cycleTotalBase + inputsJouesSession;
+    let cT = cycleTotalBase + totalInputsSession;
+    document.getElementById("affichage-score").innerText = window._modeRevisionGlobale
+        ? `${scoreSession}/${inputsJouesSession}/${totalInputsSession}`
+        : `${scoreSession}/${inputsJouesSession}/${totalInputsSession} · ${cJ}/${cP}/${cT}`;
+}
+
+function chargerNouvelleQuestion() {
+    if (questionsRestantes.length === 0) {
+        if (window._modeRevisionGlobale) { finRevisionGlobale(); return; }
+        finDuQuiz(); return;
+    }
+
+    if (estEnPause) basculerPause();
+
+    document.getElementById("btn-pause").style.display = "inline-block";
+    document.getElementById("btn-valider").style.display = "inline-block";
+    document.getElementById("btn-valider").disabled = false;
+    document.getElementById("btn-valider").style.opacity = 1;
+    document.getElementById("btn-suivant").style.display = "none";
+    document.getElementById("explication-box").style.display = "none";
+
+    questionActuelle = questionsRestantes.shift();
+
+    document.getElementById("affichage-lesion-groupe").innerText = questionActuelle.groupe;
+    document.getElementById("affichage-lesion-nom").innerText = questionActuelle.sousGroupe;
+
+    listesMotsAttendusActuels = [];
+    phaseParInput = {};
+
+    let motsElus;
+
+    // ── MODE LISTE normal : piocher mots limités par session ──
+    if (window._modeListeMots && !window._modeRevisionGlobale) {
+        let texteL = questionActuelle.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+        let nbMotsL = texteL.split(/\s+/).filter(m => m.length > 0).length;
+        let limiteL = window._difficulteListeNormale
+            ? (nbMotsL < 100 ? 5 : (nbMotsL <= 200 ? 10 : 20))
+            : (nbMotsL < 100 ? 10 : (nbMotsL <= 200 ? 20 : 25));
+        if (!historiqueMotsParQuestion[questionActuelle.idQuestion])
+            historiqueMotsParQuestion[questionActuelle.idQuestion] = { vus: [] };
+        let histoL = historiqueMotsParQuestion[questionActuelle.idQuestion];
+
+        // ── CORRECTIF BUG 1 : compter les occurrences réelles dans motsPossibles ──
+        // Ne pas dédupliquer avec new Map : un mot présent 3 fois dans motsPossibles
+        // peut apparaître 3 fois dans le texte → chaque occurrence est un input distinct.
+        let vusCounts = {};
+        (histoL.vus || []).forEach(v => { let k=v.toLowerCase(); vusCounts[k]=(vusCounts[k]||0)+1; });
+        let nonVusL = [];
+        let tempCounts = {...vusCounts};
+        // Parcourir motsPossibles sans déduplication — chaque entrée est une occurrence
+        questionActuelle.motsPossibles
+            .map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ""))
+            .filter(m => m.length > 0)
+            .forEach(m => {
+                let k = m.toLowerCase();
+                if ((tempCounts[k]||0) > 0) { tempCounts[k]--; } else { nonVusL.push(m); }
+            });
+
+        // ── CORRECTIF BUG 2 : respecter strictement limiteL par session ──
+        // nbrInputsL est borné par limiteL — jamais plus de limiteL inputs par passage
+        let nbrInputsL = Math.min(limiteL, nonVusL.length);
+        for(let i=nonVusL.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nonVusL[i],nonVusL[j]]=[nonVusL[j],nonVusL[i]];}
+        let poolL = nonVusL.slice(0, nbrInputsL);        
+        motsElus = poolL;
+        // Enregistrer uniquement les mots de cette session dans vus
+        motsElus.forEach(m => { histoL.vus.push(m); });
+        localStorage.setItem("quiz_historique_mots_" + SUJET_QUIZ, JSON.stringify(historiqueMotsParQuestion));
+        // Remettre en queue seulement s'il reste des mots non vus après cette session
+        let resteApres = nonVusL.length - nbrInputsL;
+
+        // Construire le pickerPool avec les mots corrects + distracteurs depuis motsPossibles
+        let pickerPool = [...motsElus];
+        let distracteurs = questionActuelle.motsPossibles
+            .map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ""))
+            .filter(m => m.length > 0 && !pickerPool.map(x=>x.toLowerCase()).includes(m.toLowerCase()));
+        // Mélanger distracteurs et en prendre jusqu'à avoir 4 mots minimum au total
+        for (let i=distracteurs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[distracteurs[i],distracteurs[j]]=[distracteurs[j],distracteurs[i]];}
+        let nbDistracteurs = Math.max(0, Math.min(4, 8 - pickerPool.length));
+        pickerPool = pickerPool.concat(distracteurs.slice(0, nbDistracteurs));
+        // Mélanger le pool final
+        for (let i=pickerPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pickerPool[i],pickerPool[j]]=[pickerPool[j],pickerPool[i]];}
+        window._pickerPool = pickerPool;
+        window._pickerChoixFaits = {};
+    } else if (window._modeRevisionGlobale) {
+        let poche = window._revisionPoches[questionActuelle.idQuestion] || [];
+        let texteRev = questionActuelle.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+        let nbMotsRev = texteRev.split(/\s+/).filter(m => m.length > 0).length;
+        let nbrInputsRev;
+        if (window._modeListeMots) {
+            nbrInputsRev = window._difficulteListeNormale
+                ? (nbMotsRev < 100 ? 5 : (nbMotsRev <= 200 ? 10 : 20))
+                : (nbMotsRev < 100 ? 10 : (nbMotsRev <= 200 ? 20 : 25));
+        } else {
+            let _multRev = window._multiplicateurInputs || 1;
+            nbrInputsRev = nbMotsRev < 100 ? 1*_multRev : (nbMotsRev <= 200 ? 2*_multRev : 3*_multRev);
+        }
+        nbrInputsRev = Math.min(nbrInputsRev, poche.length);
+        for(let i=poche.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[poche[i],poche[j]]=[poche[j],poche[i]];}
+        motsElus = poche.splice(0, nbrInputsRev).map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ""));
+        window._revisionPoches[questionActuelle.idQuestion] = poche;
+        if (poche.length > 0) questionsRestantes.push(questionActuelle);
+        if (window._modeListeMots) {
+            let minPicker = Math.max(4, motsElus.length);
+            let pool = [...motsElus];
+            if (pool.length < 4) {
+                let dist = questionActuelle.motsPossibles
+                    .map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,""))
+                    .filter(m => m.length > 0)
+                    .filter(m => !pool.map(x=>x.toLowerCase()).includes(m.toLowerCase()));
+                for (let i=dist.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dist[i],dist[j]]=[dist[j],dist[i]];}
+                pool = pool.concat(dist.slice(0, 4 - pool.length));
+            }
+            for (let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+            window._pickerPool = pool;
+            window._pickerChoixFaits = {};
+        }
+    } else if (window._motsExactsPhase && window._motsExactsPhase[questionActuelle.idQuestion]) {
+        motsElus = window._motsExactsPhase[questionActuelle.idQuestion].map(m =>
+            m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "")
+        );
+    } else {
+        // ── MODE NORMAL : système de cycles ──
+        if (!historiqueMotsParQuestion[questionActuelle.idQuestion]) {
+            historiqueMotsParQuestion[questionActuelle.idQuestion] = { cycle: 0, vus: [], compteurVues: {} };
+        }
+        let histo = historiqueMotsParQuestion[questionActuelle.idQuestion];
+        if (Array.isArray(histo)) {
+            histo = { cycle: 0, vus: histo, compteurVues: {} };
+            historiqueMotsParQuestion[questionActuelle.idQuestion] = histo;
+        }
+
+        let texteGlobalBrut = questionActuelle.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+        let nombreMotsTotal = texteGlobalBrut.split(/\s+/).filter(m => m.length > 0).length;
+
+        let _mult = window._multiplicateurInputs || 1;
+        let nbrInputsVoulu = 1 * _mult;
+        if (nombreMotsTotal >= 100 && nombreMotsTotal <= 200) nbrInputsVoulu = 2 * _mult;
+        else if (nombreMotsTotal > 200) nbrInputsVoulu = 3 * _mult;
+
+        let candidatsPhysiquesSurs = questionActuelle.motsPossibles.filter(mot => {
+            let motNettoye = mot.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "");
+            let texteSegments = texteGlobalBrut.split(/\s+/).map(s => s.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ""));
+            return texteSegments.some(seg => seg.toLowerCase() === motNettoye.toLowerCase());
+        });
+
+        let segmentsTexte = texteGlobalBrut.split(/\s+/).map(s => s.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase());
+        candidatsPhysiquesSurs.sort((a, b) => {
+            let ia = segmentsTexte.indexOf(a.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase());
+            let ib = segmentsTexte.indexOf(b.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase());
+            return ia - ib;
+        });
+
+       let _vusCnt = {}; (histo.vus || []).forEach(v => { let k=v.toLowerCase(); _vusCnt[k]=(_vusCnt[k]||0)+1; });
+       let _tmpVus = {..._vusCnt};
+       let candidatsNonVus = candidatsPhysiquesSurs.filter(m => {
+            let k = m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"").toLowerCase();
+            if ((_tmpVus[k]||0) > 0) { _tmpVus[k]--; return false; } return true;
+       });
+
+        if (candidatsNonVus.length === 0) {
+            // Tous les mots vus - ne plus afficher cette question
+            questionsRestantes = questionsRestantes.filter(q => q.idQuestion !== questionActuelle.idQuestion);
+            if (questionsRestantes.length === 0) { finDuQuiz(); return; }
+            questionActuelle = questionsRestantes.shift();
+            chargerNouvelleQuestion();
+            return;
+        } else if (candidatsNonVus.length < nbrInputsVoulu) {
+            // Moins de mots que prévu : montrer seulement ce qui reste
+            nbrInputsVoulu = candidatsNonVus.length;
+        }
+
+        let indicesAll = [...Array(candidatsNonVus.length).keys()];
+        for(let i=indicesAll.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indicesAll[i],indicesAll[j]]=[indicesAll[j],indicesAll[i]];}
+        let indicesUniques = indicesAll.slice(0, nbrInputsVoulu);
+        motsElus = indicesUniques.map(i => candidatsNonVus[i]);
+
+        if (!histo.compteurVues) histo.compteurVues = {};
+        let compteurVues = histo.compteurVues;
+        let minVues = Math.min(...candidatsNonVus.map(m => compteurVues[m] || 0));
+        let retardataires = candidatsNonVus.filter(m => (compteurVues[m] || 0) === minVues && !motsElus.includes(m));
+        if (retardataires.length > 0) {
+            let maxElu = motsElus.reduce((a, b) => (compteurVues[a] || 0) >= (compteurVues[b] || 0) ? a : b);
+            if ((compteurVues[maxElu] || 0) > minVues) {
+                motsElus[motsElus.indexOf(maxElu)] = retardataires[0];
+                motsElus.sort((a, b) => candidatsNonVus.indexOf(a) - candidatsNonVus.indexOf(b));
+            }
+        }
+
+        motsElus.forEach(m => {
+            histo.vus.push(m);
+            histo.compteurVues[m] = (histo.compteurVues[m] || 0) + 1;
+        });
+
+        histo.cycle = (histo.cycle || 0) + 1;
+        localStorage.setItem("quiz_historique_mots_" + SUJET_QUIZ, JSON.stringify(historiqueMotsParQuestion));
+    }
+
+
+
+    // ── Rendu du texte avec les trous ──
+    let motsDisponiblesPourTrous = [...motsElus];
+    let _texteRestant = questionActuelle.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+    let _motsUtilisesParPosition = {};
+
+    let zoneContenu = document.getElementById("zone-contenu-quiz");
+    zoneContenu.innerHTML = "";
+    let indexInputGenere = 0;
+    let _cycleQuiz = (window._modeRevisionGlobale || window._modeListeMots) ? 0 : (((historiqueMotsParQuestion[questionActuelle.idQuestion] || {}).cycle || 1) - 1);
+    let _skipCount = {};
+    {
+        let _tousMotsTxt = _texteRestant.split(/\s+/);
+        let _poolCount = {};
+        for (let _mot of motsElus) {
+             let _k = _mot.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase();
+             _poolCount[_k] = (_poolCount[_k] || 0) + 1;
+        }
+        for (let [_k, _n] of Object.entries(_poolCount)) {
+             let _total = _tousMotsTxt.filter(w => w.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase() === _k).length;
+             let _validStarts = Math.max(1, _total - _n + 1);
+                   _skipCount[_k] = _total > 0 ? (window._modeListeMots ? Math.floor(Math.random() * _validStarts) : (_cycleQuiz % _validStarts)) : 0;
+    }
+    questionActuelle.paragraphes.forEach(paragraphe => {
+        if (paragraphe.startsWith("[IMAGE") && paragraphe.endsWith("]")) {
+            let indexImg = parseInt(paragraphe.replace("[IMAGE", "").replace("]", ""));
+            let cheminImg = questionActuelle.images[indexImg];
+            if (cheminImg && cheminImg.trim() !== "") {
+                let baliseImg = document.createElement("img");
+                baliseImg.src = cheminImg; baliseImg.className = "image-interne-quiz";
+                baliseImg.onclick = function() { zoomerImage(cheminImg); };
+                zoneContenu.appendChild(baliseImg);
+            }
+        } else {
+            let pHTML = document.createElement("p");
+            pHTML.className = "paragraphe-quiz";
+            
+            let motsDuParagraphe = paragraphe.split(/(\s+)/);
+            let _dejaPlaces = new Set();
+            let _paraIndex = questionActuelle.paragraphes.indexOf(paragraphe);
+
+            for (let i = 0; i < motsDuParagraphe.length; i++) {
+                let segmentNettoye = motsDuParagraphe[i].replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "");
+
+                let indexTrouve = motsDisponiblesPourTrous.findIndex(m => m.toLowerCase() === segmentNettoye.toLowerCase());
+                let _kNorm = segmentNettoye.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "").toLowerCase();
+                if (indexTrouve !== -1 && segmentNettoye.length > 0 && (_skipCount[_kNorm] || 0) > 0) {
+                    _skipCount[_kNorm]--;
+                    pHTML.appendChild(document.createTextNode(motsDuParagraphe[i]));
+                } else if (indexTrouve !== -1 && segmentNettoye.length > 0) {
+                    motsDisponiblesPourTrous.splice(indexTrouve, 1);
+                    listesMotsAttendusActuels.push(motsDuParagraphe[i]);
+                    if (window._modeListeMots) {
+                        let btn = document.createElement("button");
+                        btn.className = "blank-liste-btn";
+                        btn.id = `champ-reponse-${indexInputGenere}`;
+                        btn.innerText = "___";
+                        btn.onclick = (function(idx) {
+                            return function() { if (!this.disabled) ouvrirPickerListe(idx); };
+                        })(indexInputGenere);
+                        pHTML.appendChild(btn);
+                    } else {
+                        let input = document.createElement("input");
+                        input.type = "text";
+                        input.className = "quiz-input-trous";
+                        input.id = `champ-reponse-${indexInputGenere}`;
+                        input.autocomplete = "off";
+                        input.spellcheck = false;
+                        input.autocapitalize = "none";
+                        input.setAttribute("enterkeyhint", "go");
+                        if (indexInputGenere > 0) input.tabIndex = -1;
+                        pHTML.appendChild(input);
+                    }
+                    indexInputGenere++;
+                } else {
+                    pHTML.appendChild(document.createTextNode(motsDuParagraphe[i]));
+                }
+            }
+            zoneContenu.appendChild(pHTML);
+        }
+    });
+
+    // Si certains mots élus n'ont pas pu être rendus (segment non trouvé), fallback propre
+    // (ne devrait pas arriver avec candidatsPhysiquesSurs, mais sécurité absolue)
+
+    if (!window._modeListeMots) {
+    setTimeout(() => {
+        for (let i = 0; i < indexInputGenere; i++) {
+            let field = document.getElementById(`champ-reponse-${i}`);
+            if (!field) continue;
+
+            field.addEventListener("keydown", function(e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    if (!this.disabled) validerUnInput(i, indexInputGenere);
+                }
+                if (e.key === "Tab") e.preventDefault();
+            }, true);
+
+            // Fallback keyup pour claviers Android qui ne déclenchent pas keydown
+            field.addEventListener("keyup", function(e) {
+                if (e.key === "Enter" && !this.disabled) {
+                    e.preventDefault();
+                    validerUnInput(i, indexInputGenere);
+                }
+            });
+        }
+        // Fermer le clavier et revenir en haut (instant, sans animation conflictuelle)
+        if (document.activeElement) document.activeElement.blur();
+        window.scrollTo({ top: 0, behavior: "instant" });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+
+        // Double méthode de scroll (identique au bouton Suivant qui fonctionne parfaitement)
+        function faireScrollVersPremierInput() {
+            let premierInput = document.getElementById("champ-reponse-0");
+            if (!premierInput) return;
+            requestAnimationFrame(() => {
+                let barres = document.querySelector(".barres-superposees");
+                let offsetBarres = barres ? barres.offsetHeight : 110;
+                let rect = premierInput.getBoundingClientRect();
+                let top = rect.top + window.scrollY - offsetBarres - 30;
+                // 1) scrollIntoView pour la visibilité
+                premierInput.scrollIntoView({ behavior: "smooth", block: "center" });
+                // 2) scrollTo explicite pour compenser le header fixe (comme btn Suivant)
+                if (top > 5) {
+                    window.scrollTo({ top: top, behavior: "smooth" });
+                    document.documentElement.scrollTop = top;
+                }
+            });
+        }
+
+function scrollVersPremierInputQuandPret() {
+            let premierInput = document.getElementById("champ-reponse-0");
+            if (!premierInput) return;
+            let images = document.getElementById("zone-contenu-quiz").querySelectorAll("img");
+            let imagesRestantes = Array.from(images).filter(img => !img.complete);
+
+            if (imagesRestantes.length === 0) {
+                faireScrollVersPremierInput();
+                // Retry 500ms après : couvre le cas où le clavier finissait encore de se fermer
+                setTimeout(faireScrollVersPremierInput, 500);
+            } else {
+                let chargees = 0;
+                function onImageReady() {
+                    chargees++;
+                    if (chargees === imagesRestantes.length) {
+                        faireScrollVersPremierInput();
+                        setTimeout(faireScrollVersPremierInput, 500);
+                    }
+                }
+                imagesRestantes.forEach(img => {
+                    img.addEventListener("load",  onImageReady, { once: true });
+                    img.addEventListener("error", onImageReady, { once: true });
+                });
+                // Sécurité 1.2s max puis double scroll forcé
+                setTimeout(() => {
+                    faireScrollVersPremierInput();
+                    setTimeout(faireScrollVersPremierInput, 500);
+                }, 1200);
+            }
+        }
+        // 400ms : laisse le clavier Android se fermer complètement (~300-400ms)
+        // avant de mesurer les positions et de scroller
+        setTimeout(scrollVersPremierInputQuandPret, 400);
+    }, 100);
+    } // fin if (!window._modeListeMots)
+
+    clearInterval(timerInterval);
+    tempsLimiteActuel = TEMPS_LIMITE_BASE * Math.max(motsElus.length, 1);
+    tempsRestant = tempsLimiteActuel;
+    let barreTimer = document.getElementById("barre-timer");
+    barreTimer.style.width = "100%";
+    barreTimer.style.background = "#22c55e";
+    timerInterval = setInterval(gererTimer, 100);
+
+    enregistrerSauvegardeInterruption();
+}
+
+let phaseParInput = {};
+
+function enregistrerMotGlobal(idQ, mot, reussi) {
+    if (reussi) return;
+    if (window._modeRevisionGlobale) {
+        // En révision : accumuler les ratés en mémoire uniquement
+        if (!window._revisionRatesEnCours) window._revisionRatesEnCours = {};
+        if (!window._revisionRatesEnCours[idQ]) window._revisionRatesEnCours[idQ] = [];
+        let countR = window._revisionRatesEnCours[idQ].filter(m => m === mot).length;
+        let expectedR = listesMotsAttendusActuels ? listesMotsAttendusActuels.filter(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"") === mot).length : 1;
+        if (countR < expectedR) window._revisionRatesEnCours[idQ].push(mot); 
+    } else {
+        // Quiz normal : écrire dans localStorage
+        let rg = JSON.parse(localStorage.getItem("quiz_rates_global_" + SUJET_QUIZ) || "{}");
+        if (!rg[idQ]) rg[idQ] = [];
+        let count = rg[idQ].filter(m => m === mot).length;
+        let expected = listesMotsAttendusActuels ? listesMotsAttendusActuels.filter(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"") === mot).length : 1;
+        while (rg[idQ].filter(m => m === mot).length < expected) rg[idQ].push(mot);
+        localStorage.setItem("quiz_rates_global_" + SUJET_QUIZ, JSON.stringify(rg));
+    }
+}
+
+function validerUnInput(indexInput, totalInputs) {
+    let field = document.getElementById(`champ-reponse-${indexInput}`);
+    if (!field || field.disabled) return;
+
+    let motAttendu = listesMotsAttendusActuels[indexInput] || "";
+    let motNettoye = motAttendu.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "");
+    let repNorm = normaliserTexte(field.value.trim());
+    let attenduNorm = normaliserTexte(motNettoye);
+    let estParfait = (repNorm === attenduNorm && repNorm !== "");
+    let distance = calculerDistanceLevenshtein(repNorm, attenduNorm);
+    let seuil = obtenirSeuilTolerance(attenduNorm);
+    let estFauteOrtho = (!estParfait && repNorm !== "" && distance <= seuil);
+
+    let ancienneBulle = document.getElementById(`bulle-correction-${indexInput}`);
+    if (ancienneBulle) ancienneBulle.remove();
+
+    if (estParfait) {
+        // ✅ Parfait : vert
+        field.className = "quiz-input-trous correct";
+        enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, true);
+    } else if (estFauteOrtho) {
+        // 🟠 Faute d'orthographe : orange — on garde la réponse de l'utilisateur visible
+        // et on montre la correction dans une bulle (comme avant)
+        field.className = "quiz-input-trous";
+        field.style.backgroundColor = "#fff3cd";
+        field.style.borderColor = "#fd7e14";
+        field.style.color = "#6d3a00";
+        field.setAttribute("data-ortho", "1");
+        enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, true); // faute ortho = pas sanctionné
+        let bulle = document.createElement("span");
+        bulle.id = `bulle-correction-${indexInput}`;
+        bulle.className = "bulle-correction-reponse";
+        bulle.style.cssText = "background:#fff3cd;color:#6d3a00;border:1px solid #fd7e14;padding:2px 6px;border-radius:4px;font-size:13px;display:inline-block;margin-left:4px;";
+        bulle.innerText = `✏️ ${motNettoye}`;
+        field.parentNode.insertBefore(bulle, field.nextSibling);
+    } else {
+        // ❌ Faux : rouge
+        field.className = "quiz-input-trous incorrect";
+        enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, false);
+        if (field.value.trim() === "") field.value = "Vide";
+        let bulle = document.createElement("span");
+        bulle.id = `bulle-correction-${indexInput}`;
+        bulle.className = "bulle-correction-reponse";
+        bulle.style.cssText = "background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:2px 6px;border-radius:4px;font-size:13px;display:inline-block;margin-left:4px;";
+        bulle.innerText = `💡 ${motNettoye}`;
+        field.parentNode.insertBefore(bulle, field.nextSibling);
+    }
+
+    field.disabled = true;
+
+    // Passer au prochain input OU finaliser si dernier
+    let nextField = document.getElementById(`champ-reponse-${indexInput + 1}`);
+    if (nextField && !nextField.disabled) {
+        // Focus sur l'input suivant : on laisse le clavier se repositionner (200ms)
+        // avant d'ajuster le scroll pour compenser le header fixe
+        nextField.tabIndex = 0;
+        setTimeout(() => {
+            nextField.focus();
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    scrollVersElement(nextField, 30);
+                    // Retry si le layout n'était pas encore stabilisé
+                    setTimeout(() => { scrollVersElement(nextField, 30); }, 300);
+                }, 200);
+            });
+        }, 1000);
+    } else {
+        // Tous les inputs sont répondus → 1s pause pour lire la correction
+        setTimeout(() => {
+            finaliserQuestion();
+            // Attendre rendu complet puis scroll vers bouton Suivant
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    let btnSuivant = document.getElementById("btn-suivant");
+                    if (btnSuivant) {
+                        btnSuivant.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                        // Fallback explicite
+                        let top = btnSuivant.getBoundingClientRect().top + window.scrollY - 40;
+                        window.scrollTo({ top: top, behavior: "smooth" });
+                        document.documentElement.scrollTop = top;
+                    }
+                });
+            }, 400);
+        }, 1000);
+    }
+}
+
+function finaliserQuestion() {
+    clearInterval(timerInterval);
+
+    // Lire l'état de tous les inputs
+    let toutJuste = true;
+    let motsRates = [];
+    let idx = 0;
+    while (true) {
+        let input = document.getElementById(`champ-reponse-${idx}`);
+        if (!input) break;
+        let motAttendu = listesMotsAttendusActuels[idx] || "";
+        let estIncorrect = input.classList.contains("incorrect");
+        if (estIncorrect) {
+            toutJuste = false;
+            motsRates.push(motAttendu.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ""));
+        }
+        idx++;
+    }
+
+    let nbrInputsQuestion = listesMotsAttendusActuels.length;
+    let nbrJustes = nbrInputsQuestion - motsRates.length;
+
+    // ── Score session ──
+    scoreSession += nbrJustes;
+    inputsJouesSession += nbrInputsQuestion;
+    miseAJourScoreBarre();
+
+    // ── Mise à jour du cycle ──
+    let idQ = questionActuelle.idQuestion;
+    if (toutJuste) {
+        // Tous les inputs justes → retirer du cycle
+        retirerQuestionsJustesduCycle([idQ]);
+        if (inputsRatesParQuestion[idQ]) delete inputsRatesParQuestion[idQ];
+        // Mots réussis déjà retirés du global dans enregistrerMotGlobal
+    } else {
+        // Au moins un raté → conserver dans le cycle avec les mots ratés
+        inputsRatesParQuestion[idQ] = motsRates;
+        // Mettre à jour les erreurs persistées du cycle courant
+        let erreursStockees = JSON.parse(localStorage.getItem("quiz_cycle_erreurs_" + SUJET_QUIZ) || "{}");
+        erreursStockees[idQ] = motsRates;
+        sauvegarderCycleErreurs(erreursStockees);
+        // Mots ratés déjà enregistrés mot par mot dans enregistrerMotGlobal (validerUnInput/verifierReponse)
+    }
+
+    enregistrerHistoriqueQuestion(idQ, toutJuste);
+
+    document.getElementById("btn-pause").style.display = "inline-block";
+    document.getElementById("btn-valider").style.display = "none";
+
+    let btnSuivant = document.getElementById("btn-suivant");
+    btnSuivant.style.display = "inline-block";
+    btnSuivant.innerText = toutJuste ? "✅ Suivant →" : "❌ Suivant →";
+    btnSuivant.style.background = toutJuste ? "#22c55e" : "#ef4444";
+    btnSuivant.onclick = function() { chargerNouvelleQuestion(); };
+
+    enregistrerSauvegardeInterruption();
+}
+
+function scrollVersElement(el, marge) {
+    if (!el) return;
+    let barres = document.querySelector(".barres-superposees");
+    let offsetBarres = barres ? barres.offsetHeight : 105;
+    let extra = marge || 20;
+    let top = el.getBoundingClientRect().top + window.scrollY - offsetBarres - extra;
+    window.scrollTo({ top: top, behavior: "smooth" });
+}
+
+function gererTimer() {
+    tempsRestant -= 0.1;
+    let pourcentage = (tempsRestant / tempsLimiteActuel) * 100;
+    let barre = document.getElementById("barre-timer");
+    barre.style.width = pourcentage + "%";
+
+    // Couleur : vert > 50%, orange 25-50%, rouge < 25%
+    if (pourcentage > 50) {
+        barre.style.background = "#22c55e";
+    } else if (pourcentage > 25) {
+        barre.style.background = "#f59e0b";
+    } else {
+        barre.style.background = "#ef4444";
+    }
+
+    if (tempsRestant <= 0) {
+        clearInterval(timerInterval);
+        if (window._modeListeMots) {
+            fermerPickerListe();
+        } else {
+            let index = 0;
+            while(true) {
+                let input = document.getElementById(`champ-reponse-${index}`);
+                if(input) { input.blur(); index++; } else { break; }
+            }
+        }
+        verifierReponse();
+    }
+}
+
+function normaliserTexte(texte) {
+    if (!texte) return "";
+    return texte
+        .trim()
+        .toLowerCase()                                    
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "") 
+        .replace(/œ/g, "oe")                              
+        .replace(/s\b/g, "")                              
+        .replace(/x\b/g, "");                             
+}
+
+function calculerDistanceLevenshtein(a, b) {
+    const tmp = [];
+    for (let i = 0; i <= a.length; i++) tmp[i] = [i];
+    for (let j = 0; j <= b.length; j++) tmp[0][j] = j;
+    
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            tmp[i][j] = Math.min(
+                tmp[i - 1][j] + 1,
+                tmp[i][j - 1] + 1,
+                tmp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+        }
+    }
+    return tmp[a.length][b.length];
+}
+
+function obtenirSeuilTolerance(motAttendu) {
+    let longueur = motAttendu.length;
+    if (longueur < 4) return 0;
+    if (longueur <= 5) return 2;       
+    if (longueur <= 7) return 3;      
+    if (longueur <= 9) return 4;     
+    if (longueur <= 11) return 5; 
+    return 6;                         
+}
+
+// ==========================================
+// CORRECTIF CRITIQUE DE LA LOGIQUE DE VERIFICATION
+// ==========================================
+function verifierReponse() {
+    if (estEnPause) return;
+    clearInterval(timerInterval);
+
+    if (document.getElementById("btn-valider").style.display === "none") return;
+
+    // ── MODE LISTE : validation par les boutons picker ──
+    if (window._modeListeMots) {
+        let idx = 0;
+        while (true) {
+            let btn = document.getElementById(`champ-reponse-${idx}`);
+            if (!btn) break;
+            if (!btn.disabled) {
+                let motAttendu = listesMotsAttendusActuels[idx] || "";
+                let motNettoye = motAttendu.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "");
+                let choix = (window._pickerChoixFaits[idx] || "").replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "");
+                let estCorrect = choix.toLowerCase() === motNettoye.toLowerCase() && choix !== "";
+                let ancienneBulle = document.getElementById(`bulle-correction-${idx}`);
+                if (ancienneBulle) ancienneBulle.remove();
+                if (estCorrect) {
+                    btn.className = "blank-liste-btn correct";
+                    btn.innerText = motNettoye;
+                    enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, true);
+                } else {
+                    btn.className = "blank-liste-btn incorrect";
+                    btn.innerText = choix || "—";
+                    enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, false);
+                    let bulle = document.createElement("span");
+                    bulle.id = `bulle-correction-${idx}`;
+                    bulle.className = "bulle-correction-reponse";
+                    bulle.style.cssText = "background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:2px 6px;border-radius:4px;font-size:13px;display:inline-block;margin-left:4px;";
+                    bulle.innerText = `💡 ${motNettoye}`;
+                    btn.parentNode.insertBefore(bulle, btn.nextSibling);
+                }
+                btn.disabled = true;
+                btn.onclick = null;
+            }
+            idx++;
+        }
+        finaliserQuestion();
+        return;
+    }
+
+    // Valider tous les inputs pas encore traités (timer expiré ou bouton Valider pressé)
+    let idx = 0;
+    while (true) {
+        let input = document.getElementById(`champ-reponse-${idx}`);
+        if (!input) break;
+        if (!input.disabled) {
+            // Valider immédiatement sans attendre
+            let motAttendu = listesMotsAttendusActuels[idx] || "";
+            let motNettoye = motAttendu.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, "");
+            let repNorm = normaliserTexte(input.value.trim());
+            let attenduNorm = normaliserTexte(motNettoye);
+            let estParfait = (repNorm === attenduNorm && repNorm !== "");
+            let distance = calculerDistanceLevenshtein(repNorm, attenduNorm);
+            let seuil = obtenirSeuilTolerance(attenduNorm);
+            let estFauteOrtho = (!estParfait && repNorm !== "" && distance <= seuil);
+
+            let ancienneBulle = document.getElementById(`bulle-correction-${idx}`);
+            if (ancienneBulle) ancienneBulle.remove();
+
+            if (estParfait) {
+                input.className = "quiz-input-trous correct";
+                input.value = motNettoye;
+                enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, true);
+            } else if (estFauteOrtho) {
+                input.className = "quiz-input-trous";
+                input.style.backgroundColor = "#fff3cd";
+                input.style.borderColor = "#fd7e14";
+                input.style.color = "#6d3a00";
+                input.setAttribute("data-ortho", "1");
+                enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, true); // faute ortho = pas sanctionné
+                let bulle = document.createElement("span");
+                bulle.id = `bulle-correction-${idx}`;
+                bulle.className = "bulle-correction-reponse";
+                bulle.style.cssText = "background:#fff3cd;color:#6d3a00;border:1px solid #fd7e14;padding:2px 6px;border-radius:4px;font-size:13px;display:inline-block;margin-left:4px;";
+                bulle.innerText = `✏️ ${motNettoye}`;
+                input.parentNode.insertBefore(bulle, input.nextSibling);
+            } else {
+                input.className = "quiz-input-trous incorrect";
+                enregistrerMotGlobal(questionActuelle.idQuestion, motNettoye, false);
+                if (input.value.trim() === "") input.value = "Vide";
+                let bulle = document.createElement("span");
+                bulle.id = `bulle-correction-${idx}`;
+                bulle.className = "bulle-correction-reponse";
+                bulle.style.cssText = "background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;padding:2px 6px;border-radius:4px;font-size:13px;display:inline-block;margin-left:4px;";
+                bulle.innerText = `💡 ${motNettoye}`;
+                input.parentNode.insertBefore(bulle, input.nextSibling);
+            }
+            if (!historiqueMotsParQuestion[questionActuelle.idQuestion])
+                    historiqueMotsParQuestion[questionActuelle.idQuestion] = { cycle: 0, vus: [] };
+                let _h = historiqueMotsParQuestion[questionActuelle.idQuestion];
+                if (!_h.vus.includes(motNettoye)) _h.vus.push(motNettoye);
+                localStorage.setItem("quiz_historique_mots_" + SUJET_QUIZ, JSON.stringify(historiqueMotsParQuestion));
+            input.disabled = true;
+        }
+        idx++;
+    }
+
+    finaliserQuestion();
+}
+
+// ==========================================
+// MODE LISTE DE MOTS — FONCTIONS PICKER
+// ==========================================
+
+function genererPickerPool(motsCorrects, nbMotsTexte) {
+    let pool = [...motsCorrects.map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g, ""))];
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool;
+}
+
+function ouvrirPickerListe(inputIndex) {
+    if (estEnPause) return;
+    let btn = document.getElementById(`champ-reponse-${inputIndex}`);
+    if (btn && btn.disabled) return;
+
+    window._pickerInputActif = inputIndex;
+
+    // Titre
+    let total = listesMotsAttendusActuels.length;
+    document.getElementById("picker-titre").innerText =
+        total > 1 ? `Choisir le mot ${inputIndex + 1} / ${total}` : "Choisir le mot";
+
+    // Construire la grille
+    let grille = document.getElementById("picker-grille-mots");
+    grille.innerHTML = "";
+
+    let usedCounts = {};
+    Object.entries(window._pickerChoixFaits).forEach(([k,v])=>{
+        if(parseInt(k)!==inputIndex){ let kk=v.toLowerCase(); usedCounts[kk]=(usedCounts[kk]||0)+1; }
+    });
+    let shownCounts = {};
+    window._pickerPool.forEach(mot => {
+        let kk = mot.toLowerCase();
+        shownCounts[kk] = (shownCounts[kk]||0)+1;
+        let totalInPool = window._pickerPool.filter(m=>m.toLowerCase()===kk).length;
+        let usedSoFar = usedCounts[kk]||0;
+        let dejaChoisiPour = usedSoFar >= totalInPool;
+
+        let bouton = document.createElement("button");
+        bouton.className = "picker-mot-btn" + (dejaChoisiPour ? " deja-choisi" : "");
+        bouton.innerText = mot + (dejaChoisiPour ? " ✓" : "");
+        bouton.onclick = function() { choisirMotDansListe(mot, inputIndex); };
+        grille.appendChild(bouton);
+    });
+
+    document.getElementById("ecran-picker-liste").style.display = "flex";
+    // Scroll en haut du picker
+    let scroll = document.querySelector(".picker-scroll");
+    if (scroll) scroll.scrollTop = 0;
+}
+
+function fermerPickerListe() {
+    document.getElementById("ecran-picker-liste").style.display = "none";
+    window._pickerInputActif = -1;
+}
+
+function choisirMotDansListe(mot, inputIndex) {
+    window._pickerChoixFaits[inputIndex] = mot;
+    fermerPickerListe();
+
+    let btn = document.getElementById(`champ-reponse-${inputIndex}`);
+    if (btn) {
+        btn.innerText = mot;
+        btn.className = "blank-liste-btn choisi";
+    }
+
+    // Si tous les blancs sont remplis → valider automatiquement après 600ms
+    let total = listesMotsAttendusActuels.length;
+    let nbRemplis = Object.keys(window._pickerChoixFaits).length;
+    if (nbRemplis >= total) {
+        setTimeout(() => { verifierReponse(); }, 600);
+    }
+}
+
+function afficherHistorique() {
+    document.getElementById("ecran-interruption").style.display = "none";
+    let cycles = JSON.parse(localStorage.getItem("quiz_historique_cycles_" + SUJET_QUIZ) || "[]");
+    if (cycles.length === 0) {
+        document.getElementById("contenu-historique").innerHTML = '<p style="text-align:center;color:#94a3b8;font-size:15px;">Aucun historique disponible.</p>';
+        document.getElementById("ecran-historique").style.display = "flex";
+        return;
+    }
+ 
+    // Grouper par mois
+    let parMois = {};
+    cycles.forEach((cycle, idx) => {
+        let mois = (cycle.dateDebut || "").split(",")[0].split(" ").slice(0,2).join(" ") || "Inconnu";
+        if (!parMois[mois]) parMois[mois] = [];
+        parMois[mois].push({ cycle, idx });
+    });
+ 
+    let html = "";
+    Object.keys(parMois).reverse().forEach(mois => {
+        html += `<div style="margin-bottom:8px;">
+            <button onclick="toggleMois(this)" style="width:100%;background:#1e293b;color:white;border:none;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:bold;text-align:left;cursor:pointer;">📅 ${mois}</button>
+            <div class="histo-mois-body" style="display:none;margin-top:6px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                    <button onclick="toggleModeHisto(this,'libre')" style="background:#e2e8f0;border:none;border-radius:7px;padding:8px;font-size:13px;font-weight:bold;cursor:pointer;">✏️ Saisie</button>
+                    <button onclick="toggleModeHisto(this,'liste')" style="background:#e2e8f0;border:none;border-radius:7px;padding:8px;font-size:13px;font-weight:bold;cursor:pointer;">📋 Liste</button>
+                </div>
+                <div class="histo-mode-libre" style="display:none;">
+                    ${buildCycleList(parMois[mois].filter(e => (e.cycle.mode||'libre') !== 'liste'))}
+                </div>
+                <div class="histo-mode-liste" style="display:none;">
+                    ${buildCycleList(parMois[mois].filter(e => e.cycle.mode === 'liste'))}
+                </div>
+            </div>
+        </div>`;
+    });
+ 
+    document.getElementById("contenu-historique").innerHTML = html;
+    document.getElementById("ecran-historique").style.display = "flex";
+}
+
+function toggleMois(btn) {
+    let body = btn.nextElementSibling;
+    body.style.display = body.style.display === "none" ? "block" : "none";
+}
+ 
+function toggleModeHisto(btn, mode) {
+    let grid = btn.parentElement;
+    let moisBody = grid.parentElement;
+    let libreDiv = moisBody.querySelector(".histo-mode-libre");
+    let listeDiv = moisBody.querySelector(".histo-mode-liste");
+    let allBtns = grid.querySelectorAll("button");
+    allBtns.forEach(b => b.style.background = "#e2e8f0");
+    btn.style.background = "#7c3aed";
+    btn.style.color = "white";
+    libreDiv.style.display = mode === 'libre' ? "block" : "none";
+    listeDiv.style.display = mode === 'liste' ? "block" : "none";
+}
+ 
+function buildCycleList(entries) {
+    if (entries.length === 0) return '<p style="font-size:12px;color:#94a3b8;padding:6px;">Aucun cycle.</p>';
+    let cycles = JSON.parse(localStorage.getItem("quiz_historique_cycles_" + SUJET_QUIZ) || "[]");
+    let html = "";
+    entries.forEach(({ cycle, idx }) => {
+        let cycleNum = idx + 1;
+        let pct = Math.round(cycle.scoreTotal / Math.max(cycle.totalTotal, 1) * 100);
+        let couleur = pct >= 80 ? "#22c55e" : pct >= 50 ? "#f59e0b" : "#ef4444";
+        let m = Math.floor(cycle.tempsTotal / 60), s = cycle.tempsTotal % 60;
+        let tempsStr = m > 0 ? m + "min " + s + "s" : s + "s";
+        let revs = cycle.revisions || [];
+        let revsHtml = "";
+        if (revs.length > 0) {
+            revs.forEach(rev => {
+                let rPct = Math.round(rev.score / Math.max(rev.total, 1) * 100);
+                let rCol = rPct >= 80 ? "#22c55e" : rPct >= 50 ? "#f59e0b" : "#ef4444";
+                let rm = Math.floor(rev.temps / 60), rs2 = rev.temps % 60;
+                let nbMots = Object.values(rev.snapshot || {}).reduce((a,v)=>a+v.length,0);
+                let snapshotJson = encodeURIComponent(JSON.stringify(rev.snapshot || {}));
+                revsHtml += `<div style="background:#f8f4ff;border:1px solid #c4b5fd;border-radius:7px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <span style="font-size:13px;font-weight:bold;color:#7c3aed;">🔁 Révision ${rev.niveau}</span>
+                        <span style="font-size:11px;color:#94a3b8;margin-left:6px;">⏱️ ${rm>0?rm+"min ":""}${rs2}s</span><br>
+                        <span style="font-size:14px;font-weight:bold;color:${rCol};">${rev.score}/${rev.total} (${rPct}%)</span>
+                        ${nbMots>0?`<span style="font-size:11px;color:#7c3aed;margin-left:6px;">${nbMots} mots ratés</span>`:""}
+                    </div>
+                    ${nbMots>0?`<button onclick="relancerDepuisSnapshot('${snapshotJson}', ${rev.niveau})" style="background:#7c3aed;color:white;border:none;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:bold;flex-shrink:0;">▶ Refaire</button>`:""}
+                </div>`;
+            });
+        } else {
+            revsHtml = '<p style="font-size:12px;color:#94a3b8;margin:4px 0;">Pas de révision</p>';
+        }
+        html += `<div style="border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;overflow:hidden;">
+            <button onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'" style="width:100%;background:#f8fafc;border:none;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                <strong style="font-size:14px;">Cycle ${cycleNum}</strong>
+                <span style="font-size:19px;font-weight:bold;color:${couleur};">${cycle.scoreTotal}/${cycle.totalTotal} (${pct}%)</span>
+                <span style="font-size:12px;color:#64748b;">⏱️ ${tempsStr}</span>
+            </button>
+            <div style="display:none;padding:10px;">${revsHtml}</div>
+        </div>`;
+    });
+    return html;
+}
+
+function fermerHistorique() {
+    document.getElementById("ecran-historique").style.display = "none";
+    let ctx = window._contexteHistorique || "mode";
+    if (ctx === "mode") {
+        document.getElementById("ecran-mode").style.display = "flex";
+    }
+    // score et revision: on ferme juste l'historique, le contenu de quiz reste visible
+}
+
+function relancerDepuisSnapshot(snapshotJson, niveauOrigine) {
+    // Lance une révision sur un snapshot exact de mots ratés (depuis l'historique)
+    let snapshot;
+    try { snapshot = JSON.parse(decodeURIComponent(snapshotJson)); } catch(e) { return; }
+    let idsRates = Object.keys(snapshot);
+    if (idsRates.length === 0) return;
+
+    let questionsRevision = banqueDeQuestions.filter(q => idsRates.includes(q.idQuestion));
+    if (questionsRevision.length === 0) return;
+
+    document.getElementById("ecran-historique").style.display = "none";
+    document.getElementById("ecran-interruption").style.display = "none";
+    document.getElementById("btn-pause").style.display = "inline-block";
+    document.getElementById("btn-valider").style.display = "inline-block";
+    document.getElementById("btn-valider").disabled = false;
+    document.getElementById("btn-valider").style.opacity = 1;
+    document.getElementById("btn-suivant").style.display = "none";
+    document.getElementById("explication-box").style.display = "none";
+
+    window._venantHistorique = true;
+    lancerRevisionDepuisSnapshot(snapshot, niveauOrigine);
+}
+
+function enregistrerHistoriqueQuestion(idQuest, reussite) {
+    let histo = JSON.parse(localStorage.getItem("quiz_historique_questions_" + SUJET_QUIZ)) || {};
+    if (!histo[idQuest]) histo[idQuest] = { v: 0, f: 0 };
+    if (reussite) histo[idQuest].v++; else histo[idQuest].f++;
+    localStorage.setItem("quiz_historique_questions_" + SUJET_QUIZ, JSON.stringify(histo));
+}
+
+function enregistrerFinDeSession(score, total, tempsSecondes) {
+    let cycles = JSON.parse(localStorage.getItem("quiz_historique_cycles_" + SUJET_QUIZ)) || [];
+    let dateDebut = localStorage.getItem("quiz_cycle_debut_" + SUJET_QUIZ) ||
+        new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    if (!localStorage.getItem("quiz_cycle_debut_" + SUJET_QUIZ))
+        localStorage.setItem("quiz_cycle_debut_" + SUJET_QUIZ, dateDebut);
+    let cycleIdx = cycles.findIndex(c => c.dateDebut === dateDebut);
+    if (cycleIdx === -1) {
+        cycles.push({ dateDebut, scoreTotal: 0, totalTotal: 0, tempsTotal: 0, revisions: [], mode: window._selSaisie || 'libre' });
+        cycleIdx = cycles.length - 1;
+    }
+    cycles[cycleIdx].scoreTotal += score;
+    cycles[cycleIdx].totalTotal += total;
+    cycles[cycleIdx].tempsTotal += tempsSecondes;
+    localStorage.setItem("quiz_historique_cycles_" + SUJET_QUIZ, JSON.stringify(cycles));
+
+    // Compatibilité avec le graphe d'évolution
+    let sessions = JSON.parse(localStorage.getItem("quiz_historique_sessions_" + SUJET_QUIZ)) || [];
+    sessions.push({ date: new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}), score, total, temps: tempsSecondes });
+    localStorage.setItem("quiz_historique_sessions_" + SUJET_QUIZ, JSON.stringify(sessions));
+    return sessions;
+}
+
+
+
+function finDuQuiz() {
+    clearInterval(timerInterval);
+    effacerSauvegardeInterruption();
+    questionActuelle = null;
+
+    document.getElementById("barre-timer").style.width = "0%";
+    document.getElementById("btn-pause").style.display = "none";
+    document.getElementById("btn-valider").style.display = "none";
+    document.getElementById("btn-suivant").style.display = "none";
+    document.getElementById("explication-box").style.display = "none";
+
+    let totalSessionActuelle = 0;
+    if (tempsDebutSession && !estEnPause)
+        totalSessionActuelle = Math.floor((Date.now() - tempsDebutSession) / 1000);
+    let dureeTotaleSession = tempsPasseCumulePrecedent + totalSessionActuelle;
+    let min = Math.floor(dureeTotaleSession / 60);
+    let sec = dureeTotaleSession % 60;
+    let affichageTemps = min > 0 ? `${min} min ${sec} s` : `${sec} secondes`;
+
+    let toutesLesSessions = enregistrerFinDeSession(scoreSession, inputsJouesSession, dureeTotaleSession);
+
+    // Vérifier s'il reste des mots non vus
+    let tousVus = banqueDeQuestions.every(q => {
+        let histo = historiqueMotsParQuestion[q.idQuestion] || { vus: [] };
+        let texte = q.paragraphes.filter(p => !p.startsWith("[IMAGE")).join(" ");
+        let segs = texte.split(/\s+/).map(s => s.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"").toLowerCase());
+        let candidats = [...new Set(q.motsPossibles.filter(m => m).map(m => m.replace(/[.,\/#!$%\^&\*;:{}=_`~()?"']/g,"").toLowerCase()).filter(m => segs.includes(m)))];
+        let vus = (histo.vus || []).filter(v => v).map(v => v.toLowerCase());
+        return candidats.length === 0 || candidats.every(m => vus.includes(m));
+    });
+
+    if (!tousVus) {
+        // Encore des mots à voir → continuer
+        afficherFinSession(scoreSession, inputsJouesSession, affichageTemps, toutesLesSessions);
+    } else {
+        // Tous les mots vus → score final
+        afficherScoreFinal(toutesLesSessions);
+    }
+}
+
+function afficherScoreFinal(toutesLesSessions) {
+    localStorage.removeItem("quiz_cycle_debut_" + SUJET_QUIZ); // prochain cycle = nouveau début
+    let totalJ = toutesLesSessions.reduce((s,se) => s+se.score, 0);
+    let totalT = toutesLesSessions.reduce((s,se) => s+se.total, 0);
+    let totalSec = toutesLesSessions.reduce((s,se) => s+se.temps, 0);
+    let pct = Math.round(totalJ / Math.max(totalT,1) * 100);
+    let m = Math.floor(totalSec/60), sec = totalSec%60;
+    let lignes = toutesLesSessions.map((se,i) => {
+        let p = Math.round(se.score/Math.max(se.total,1)*100);
+        let mm = Math.floor(se.temps/60), ss = se.temps%60;
+        let c = p>=80?'#22c55e':p>=50?'#f59e0b':'#ef4444';
+        return `<tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:5px 4px;font-size:13px;">${i+1}</td>
+            <td style="padding:5px 4px;font-size:12px;">${se.date}</td>
+            <td style="padding:5px 4px;font-size:13px;">${se.score}/${se.total}</td>
+            <td style="padding:5px 4px;font-size:13px;color:${c};">${p}%</td>
+            <td style="padding:5px 4px;font-size:12px;">${mm>0?mm+'m ':''}${ss}s</td>
+        </tr>`;
+    }).join('');
+    document.getElementById("affichage-lesion-groupe").innerText = "🏆 Terminé";
+    document.getElementById("affichage-lesion-nom").innerText = toutesLesSessions.length + " sessions";
+    document.getElementById("zone-contenu-quiz").innerHTML = `
+        <div style="padding:5px 0;">
+            <h3 style="text-align:center;margin-top:0;">🏆 Quiz terminé !</h3>
+            <div style="background:#f0fdf4;border:1px solid #22c55e;border-radius:8px;padding:12px;margin-bottom:12px;text-align:center;">
+                <strong style="font-size:22px;color:#22c55e;">${totalJ} / ${totalT} (${pct}%)</strong><br>
+                <span style="font-size:13px;color:#64748b;">⏱️ ${m>0?m+'min ':''}${sec}s — ${toutesLesSessions.length} session(s)</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;">
+                <thead><tr style="background:#f1f5f9;">
+                    <th style="padding:5px 4px;font-size:12px;text-align:left;">#</th>
+                    <th style="padding:5px 4px;font-size:12px;text-align:left;">Date</th>
+                    <th style="padding:5px 4px;font-size:12px;text-align:left;">Score</th>
+                    <th style="padding:5px 4px;font-size:12px;text-align:left;">%</th>
+                    <th style="padding:5px 4px;font-size:12px;text-align:left;">Temps</th>
+                </tr></thead>
+                <tbody>${lignes}</tbody>
+            </table>
+            <button onclick="recommencerQuizZero()" style="background:#22c55e;width:100%;margin-top:16px;font-size:16px;padding:13px;border-radius:8px;">
+                🔁 Recommencer
+            </button>
+            ${(() => { let rg = JSON.parse(localStorage.getItem("quiz_rates_global_" + SUJET_QUIZ) || "{}"); let totalMots = Object.values(rg).reduce((a,v)=>a+v.length,0); return totalMots > 0 ? `<button onclick="lancerRevisionRates()" style="background:#7c3aed;width:100%;margin-top:10px;font-size:16px;padding:13px;border-radius:8px;">🔁 Réviser les mots ratés (${totalMots} mots / ${Object.keys(rg).length} questions)</button>` : ''; })()}
+            <button onclick="window._contexteHistorique='score'; afficherHistorique();" style="background:#1e293b;width:100%;margin-top:10px;font-size:16px;padding:13px;border-radius:8px;">
+                📋 Historique
+            </button>
+        </div>
+    `;
+}
+
+function afficherFinSession(score, total, affichageTemps, toutesLesSessions) {
+    let pourcentage = Math.round((score / total) * 100) || 0;
+    document.getElementById("affichage-lesion-groupe").innerText = "Session terminée";
+    document.getElementById("affichage-lesion-nom").innerText = score + "/" + total;
+    document.getElementById("zone-contenu-quiz").innerHTML = `
+        <div style="text-align:center; padding:5px 0;">
+            <h3 style="margin-top:0; margin-bottom:10px;">⏹️ Session terminée</h3>
+            <strong style="font-size:24px; color:#007bff;">Score : ${score} / ${total} (${pourcentage}%)</strong>
+            <p style="margin:8px 0; font-size:17px;">⏱️ ${affichageTemps}</p>
+            <button onclick="continuerCycle()" style="background:#10b981; width:100%; display:block; margin-top:14px; font-size:18px; padding:14px; border-radius:8px;">
+                Continuer ▶️
+            </button>
+            <button onclick="envoyerStatsEmail(${score}, ${total}, '${affichageTemps}')" style="background:#0ea5e9; margin-top:10px; width:100%; display:block; font-size:16px; padding:12px; border-radius:8px;">
+                Envoyer mes statistiques 📧
+            </button>
+            <div class="conteneur-graphe">
+                <div class="titre-graphe">McKinley Evolution Scores (${SUJET_QUIZ}) :</div>
+                <div id="bulle-date-1" class="info-bulle-date">Cliquez sur un point</div>
+                <div style="width:100%; height:120px;" id="svg-evolution-box"></div>
+            </div>
+        </div>
+    `;
+    setTimeout(() => { genererSgvEvolution(toutesLesSessions); }, 100);
+}
+
+function afficherFinCyclePArfait(score, total, affichageTemps, toutesLesSessions, phase) {
+    let pourcentage = Math.round((score / total) * 100) || 0;
+    document.getElementById("affichage-lesion-groupe").innerText = "Parfait";
+    document.getElementById("affichage-lesion-nom").innerText = `Cycle ${phase} — 100% !`;
+
+    document.getElementById("zone-contenu-quiz").innerHTML = `
+        <div style="text-align:center; padding:5px 0;">
+            <h3 style="margin-top:0; margin-bottom:10px;">🏆 Cycle parfait !</h3>
+            <strong style="font-size:24px; color:#22c55e;">Score : ${score} / ${total} (${pourcentage}%)</strong>
+            <p style="margin:8px 0; font-size:17px;">⏱️ ${affichageTemps}</p>
+            <p style="font-size:15px; color:#10b981; margin:10px 0;">✅ Toutes les questions maîtrisées — nouveau cycle complet au prochain démarrage.</p>
+            <button onclick="continuerCycle()" style="background:#22c55e; width:100%; display:block; margin-top:14px; font-size:18px; padding:14px; border-radius:8px;">
+                Nouveau cycle ▶️
+            </button>
+            <button onclick="envoyerStatsEmail(${score}, ${total}, '${affichageTemps}')" style="background:#0ea5e9; margin-top:10px; width:100%; display:block; font-size:16px; padding:12px; border-radius:8px;">
+                Envoyer mes statistiques 📧
+            </button>
+            <div class="conteneur-graphe">
+                <div class="titre-graphe">McKinley Evolution Scores (${SUJET_QUIZ}) :</div>
+                <div id="bulle-date-1" class="info-bulle-date">Cliquez sur un point</div>
+                <div style="width:100%; height:120px;" id="svg-evolution-box"></div>
+            </div>
+        </div>
+    `;
+    setTimeout(() => { genererSgvEvolution(toutesLesSessions); }, 100);
+}
+
+function lancerRevisionRates() {
+    let ratesGlobal = JSON.parse(localStorage.getItem("quiz_rates_global_" + SUJET_QUIZ) || "{}");
+    let idsRates = Object.keys(ratesGlobal);
+    if (idsRates.length === 0) return;
+
+    let questionsRevision = banqueDeQuestions.filter(q => idsRates.includes(q.idQuestion));
+    if (questionsRevision.length === 0) return;
+
+    // Construire la "poche" de révision : { idQ: [mots restants à voir] }
+    // Même principe que le quiz normal mais limité aux mots ratés
+    lancerRevisionDepuisSnapshot(ratesGlobal, 1);
+}
+
+function finRevisionGlobale() {
+    clearInterval(timerInterval);
+    document.getElementById("btn-pause").style.display = "none";
+    document.getElementById("btn-valider").style.display = "none";
+    document.getElementById("btn-suivant").style.display = "none";
+    document.getElementById("explication-box").style.display = "none";
+    document.getElementById("barre-timer").style.width = "0%";
+
+    let revFinie = window._revisionNumero || 1;
+    // Snapshot des mots ratés pendant cette révision (accumulés en mémoire)
+    // Deep copy pour casser la référence avant le reset
+    let snapshotRates = JSON.parse(JSON.stringify(window._snapshotEntreeRevision || {}));
+    let snapshotSortie = JSON.parse(JSON.stringify(window._revisionRatesEnCours || {}));
+    let totalRates = Object.values(snapshotSortie).reduce((a, v) => a + v.length, 0);
+
+    window._modeRevisionGlobale = false;
+    window._revisionPoches = {};
+    window._revisionRatesEnCours = {};
+
+    // Calculer le temps de cette révision
+    let tempsRev = tempsPasseCumulePrecedent;
+    if (tempsDebutSession && !estEnPause)
+        tempsRev += Math.floor((Date.now() - tempsDebutSession) / 1000);
+
+    // Enregistrer dans le dernier cycle de l'historique
+    let cycles = JSON.parse(localStorage.getItem("quiz_historique_cycles_" + SUJET_QUIZ) || "[]");
+    if (cycles.length > 0 && !window._revisionDepuisHistorique) {
+        let ci = cycles.length - 1;
+        if (!cycles[ci].revisions) cycles[ci].revisions = [];
+        cycles[ci].revisions.push({
+            niveau: revFinie,
+            score: scoreSession,
+            total: inputsJouesSession,
+            temps: tempsRev,
+            snapshot: snapshotRates,
+            date: new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})
+        });
+        cycles[ci].tempsTotal += tempsRev;
+        localStorage.setItem("quiz_historique_cycles_" + SUJET_QUIZ, JSON.stringify(cycles));
+    }
+    window._revisionDepuisHistorique = false;
+
+    let pct = Math.round(scoreSession / Math.max(inputsJouesSession, 1) * 100);
+    let label = "Révision " + revFinie;
+    // Garder snapshot en mémoire pour proposer révision suivante
+    window._dernierSnapshotRates = snapshotSortie;
+    window._dernierNiveauRev = revFinie;
+
+    document.getElementById("affichage-lesion-groupe").innerText = "✅ " + label + " terminée";
+    document.getElementById("affichage-lesion-nom").innerText = scoreSession + "/" + inputsJouesSession;
+    document.getElementById("zone-contenu-quiz").innerHTML = `
+        <div style="text-align:center; padding:10px 0;">
+            <h3 style="margin-top:0;">✅ ${label} terminée !</h3>
+            <div style="background:#f0fdf4;border:1px solid #22c55e;border-radius:8px;padding:14px;margin-bottom:14px;">
+                <strong style="font-size:22px;color:#22c55e;">${scoreSession} / ${inputsJouesSession} (${pct}%)</strong>
+            </div>
+            ${totalRates > 0
+                ? `<button onclick="lancerRevisionDepuisSnapshot(window._dernierSnapshotRates, ${revFinie + 1})" style="background:#7c3aed;width:100%;font-size:16px;padding:13px;border-radius:8px;margin-top:8px;">
+                    🔁 Révision ${revFinie + 1} — ${totalRates} mots ratés
+                   </button>`
+                : '<p style="color:#10b981;font-size:15px;">🎉 Aucun mot raté — parfait !</p>'}
+            <button onclick="recommencerQuizZero()" style="background:#22c55e;width:100%;font-size:16px;padding:13px;border-radius:8px;margin-top:10px;">
+                🔁 Recommencer le quiz
+            </button>
+            <button onclick="window._contexteHistorique='revision'; afficherHistorique();" style="background:#1e293b;width:100%;font-size:16px;padding:13px;border-radius:8px;margin-top:8px;">
+                📋 Historique
+            </button>
+        </div>
+    `;
+}
+
+// Lance une révision depuis un snapshot mémoire (pas localStorage)
+function lancerRevisionDepuisSnapshot(snapshot, niveauLabel) {
+    snapshot = JSON.parse(JSON.stringify(snapshot || {})); // deep copy
+    let idsRates = Object.keys(snapshot);
+    if (idsRates.length === 0) return;
+    let questionsRevision = banqueDeQuestions.filter(q => idsRates.includes(q.idQuestion));
+    if (questionsRevision.length === 0) return;
+
+    document.getElementById("btn-pause").style.display = "inline-block";
+    document.getElementById("btn-valider").style.display = "inline-block";
+    document.getElementById("btn-valider").disabled = false;
+    document.getElementById("btn-valider").style.opacity = 1;
+    document.getElementById("btn-suivant").style.display = "none";
+    document.getElementById("explication-box").style.display = "none";
+
+    window._revisionPoches = {};
+    questionsRevision.forEach(q => {
+        window._revisionPoches[q.idQuestion] = [...(snapshot[q.idQuestion] || [])];
+    });
+    window._modeRevisionGlobale = true;
+    window._revisionNumero = niveauLabel;
+    window._snapshotEntreeRevision = JSON.parse(JSON.stringify(snapshot));
+    window._motsExactsPhase = null;
+    window._revisionDepuisHistorique = !!window._venantHistorique;
+    window._venantHistorique = false;
+
+    questionsRestantes = melangerTableau(questionsRevision);
+    scoreSession = 0;
+    inputsJouesSession = 0;
+    totalInputsSession = Object.values(window._revisionPoches).reduce((a, v) => a + v.length, 0);
+    tempsPasseCumulePrecedent = 0;
+    tempsDebutSession = Date.now();
+    estEnPause = false;
+
+    document.getElementById("affichage-lesion-groupe").innerText = "🔁 Révision " + niveauLabel;
+    document.getElementById("affichage-score").innerText = "0 / 0 / " + totalInputsSession;
+    chargerNouvelleQuestion();
+}
+
+
+
+function continuerCycle() {
+    document.getElementById("btn-pause").style.display = "inline-block";
+    document.getElementById("btn-valider").style.display = "inline-block";
+    document.getElementById("btn-valider").disabled = false;
+    document.getElementById("btn-valider").style.opacity = 1;
+    document.getElementById("btn-suivant").style.display = "none";
+    initialiserNouveauQuiz();
+}
+
+function genererSgvEvolution(sessions) {
+    // Utiliser les cycles depuis localStorage plutôt que les sessions individuelles
+    const box = document.getElementById("svg-evolution-box");
+    if (!box) return;
+
+    let cycles = JSON.parse(localStorage.getItem("quiz_historique_cycles_" + SUJET_QUIZ) || "[]");
+    // Ajouter le cycle courant en cours si pas encore enregistré (score partiel)
+    let data = cycles.map(c => ({
+        label: c.dateDebut || "",
+        score: c.scoreTotal,
+        total: c.totalTotal
+    })).filter(c => c.total > 0).slice(-8);
+
+    if (data.length === 0) return;
+
+    let largeur = box.clientWidth || 300;
+    let hauteur = 100;
+    let points = "";
+    let cerclesHtml = "";
+    let pasX = data.length > 1 ? (largeur - 40) / (data.length - 1) : (largeur - 40);
+
+    data.forEach((c, idx) => {
+        let cx = 20 + idx * pasX;
+        let partReussite = c.score / Math.max(c.total, 1);
+        let cy = 10 + (hauteur - 20) * (1 - partReussite);
+        let pct = Math.round(partReussite * 100);
+        let coulPt = pct >= 80 ? "#22c55e" : pct >= 50 ? "#f59e0b" : "#ef4444";
+        points += `${cx},${cy} `;
+        cerclesHtml += `<circle cx="${cx}" cy="${cy}" r="6" fill="${coulPt}" stroke="white" stroke-width="2"
+            onclick="document.getElementById('bulle-date-1').innerText='Cycle ${idx+1} — ${c.label} : ${c.score}/${c.total} (${pct}%)';" />`;
+    });
+
+    // Ligne de référence à 50% et 80%
+    let y50 = 10 + (hauteur - 20) * 0.5;
+    let y80 = 10 + (hauteur - 20) * 0.2;
+
+    box.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 ${largeur} ${hauteur}" preserveAspectRatio="none" style="background:#ffffff; border-radius:4px;">
+            <line x1="10" y1="${y80}" x2="${largeur-10}" y2="${y80}" stroke="#dcfce7" stroke-width="1" stroke-dasharray="4,3"/>
+            <line x1="10" y1="${y50}" x2="${largeur-10}" y2="${y50}" stroke="#fef9c3" stroke-width="1" stroke-dasharray="4,3"/>
+            <line x1="10" y1="90" x2="${largeur-10}" y2="90" stroke="#e2e8f0" stroke-width="1"/>
+            ${data.length > 1 ? `<polyline points="${points}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+            ${cerclesHtml}
+        </svg>
+    `;
+}
+
+function envoyerStatsEmail(score, total, dureeTexte) {
+    let phase = localStorage.getItem("quiz_cycle_phase_" + SUJET_QUIZ) || "1";
+    let emailDestinataire = "assemmed@gmail.com";
+    let sujet = encodeURIComponent(`[Quiz] Rapport Apprentissage - ${SUJET_QUIZ} Phase ${phase}`);
+    let corpsMessage = `Bonjour,\n\nSession complétée :\nScore : ${score} / ${total}\nTemps : ${dureeTexte}\nPhase : ${phase}\n`;
+    window.location.href = `mailto:${emailDestinataire}?subject=${sujet}&body=${encodeURIComponent(corpsMessage)}`;
+}
+</script>
+
+</body>
+</html>
